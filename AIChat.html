@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Dental Assistant | DentalCare</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary:       #0f6e56;
+  --primary-light: #1d9e75;
+  --primary-pale:  #e8f8f2;
+  --primary-mid:   #d1fae5;
+  --accent:        #f59e0b;
+  --danger:        #ef4444;
+  --text-dark:     #0f1f1a;
+  --text-mid:      #2d4a3e;
+  --text-light:    #5a7a6e;
+  --border:        #deeee8;
+  --border-soft:   #eef6f2;
+  --bg:            #f2f9f6;
+  --card:          #ffffff;
+  --shadow-sm:     0 2px 12px rgba(15,110,86,0.07);
+  --shadow-md:     0 8px 28px rgba(15,110,86,0.11);
+
+  /* AI specific */
+  --ai-bubble:     #ffffff;
+  --user-bubble:   #0f6e56;
+  --typing-dot:    #1d9e75;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #d6ede5 0%, #c2e0d5 100%);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container { max-width: 420px; width: 100%; }
+
+.phone {
+  width: 100%; max-width: 390px; height: 844px;
+  background: #c8e4db; border-radius: 45px;
+  padding: 12px;
+  box-shadow:
+    0 40px 100px rgba(15,110,86,0.18),
+    0 0 0 1px rgba(255,255,255,0.7),
+    inset 0 0 0 1px rgba(255,255,255,0.4);
+  margin: 0 auto; position: relative;
+}
+.phone::before {
+  content: '';
+  position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 150px; height: 30px;
+  background: #badbce;
+  border-radius: 0 0 20px 20px; z-index: 100;
+}
+
+.screen {
+  width: 100%; height: 100%;
+  background: var(--bg); border-radius: 35px;
+  overflow: hidden; display: flex; flex-direction: column;
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+/* ── STATUS BAR ── */
+.status-bar {
+  height: 44px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; background: var(--card);
+  border-bottom: 1px solid var(--border-soft);
+  z-index: 10;
+}
+.status-time { font-family: 'Sora',sans-serif; font-size: 15px; font-weight: 700; color: var(--text-dark); }
+
+/* ── CHAT HEADER ── */
+.chat-header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border-soft);
+  padding: 12px 18px 14px;
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0; z-index: 10;
+  box-shadow: 0 2px 12px rgba(15,110,86,0.06);
+}
+.back-btn {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--border-soft); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; cursor: pointer; color: var(--text-dark);
+  flex-shrink: 0; transition: all 0.15s;
+}
+
+/* AI avatar in header */
+.ai-avatar-wrap { position: relative; flex-shrink: 0; }
+.ai-avatar {
+  width: 44px; height: 44px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 4px 14px rgba(15,110,86,0.3);
+}
+.ai-online-dot {
+  position: absolute; bottom: -1px; right: -1px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid var(--card);
+}
+
+.ai-info { flex: 1; min-width: 0; }
+.ai-name {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px; font-weight: 800; color: var(--text-dark);
+  margin-bottom: 2px;
+}
+.ai-status {
+  font-size: 11px; font-weight: 600; color: #22c55e;
+  display: flex; align-items: center; gap: 4px;
+}
+.ai-status::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: #22c55e; animation: statusBlink 2s ease-in-out infinite;
+}
+@keyframes statusBlink { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+.header-actions { display: flex; gap: 8px; }
+.h-btn {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--border-soft); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; cursor: pointer;
+}
+
+/* ── QUICK TOPICS ── */
+.quick-topics {
+  padding: 10px 16px;
+  display: flex; gap: 8px; overflow-x: auto;
+  flex-shrink: 0; background: var(--card);
+  border-bottom: 1px solid var(--border-soft);
+}
+.quick-topics::-webkit-scrollbar { display: none; }
+.topic-chip {
+  white-space: nowrap; padding: 6px 14px;
+  border-radius: 20px; border: 1.5px solid var(--border);
+  background: var(--card);
+  font-size: 12px; font-weight: 700; color: var(--text-light);
+  cursor: pointer; transition: all 0.15s; flex-shrink: 0;
+}
+.topic-chip:hover { border-color: var(--primary-light); color: var(--primary); background: var(--primary-pale); }
+.topic-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* ── CHAT MESSAGES ── */
+.chat-messages {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 16px 16px 10px;
+  display: flex; flex-direction: column; gap: 14px;
+  background: var(--bg);
+}
+.chat-messages::-webkit-scrollbar { width: 3px; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* Date divider */
+.date-divider {
+  text-align: center;
+  font-size: 11px; font-weight: 700; color: var(--text-light);
+  display: flex; align-items: center; gap: 10px;
+}
+.date-divider::before, .date-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* Message row */
+.msg-row {
+  display: flex; align-items: flex-end; gap: 8px;
+  animation: fadeSlideUp 0.3s ease;
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.msg-row.user { flex-direction: row-reverse; }
+
+/* AI mini-avatar */
+.msg-avatar {
+  width: 28px; height: 28px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(15,110,86,0.2);
+}
+
+/* Bubbles */
+.bubble {
+  max-width: 78%; padding: 12px 14px;
+  border-radius: 18px; line-height: 1.6;
+  font-size: 13px; font-weight: 500;
+  position: relative;
+}
+.bubble-ai {
+  background: var(--card);
+  color: var(--text-dark);
+  border: 1.5px solid var(--border);
+  border-bottom-left-radius: 4px;
+  box-shadow: var(--shadow-sm);
+}
+.bubble-user {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: #fff;
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 4px 16px rgba(15,110,86,0.25);
+}
+
+/* Bubble meta */
+.bubble-time {
+  font-size: 10px; font-weight: 600; color: var(--text-light);
+  margin-top: 4px; text-align: left;
+}
+.msg-row.user .bubble-time { text-align: right; color: rgba(255,255,255,0.6); }
+
+/* Rich AI card inside bubble */
+.ai-card-inner {
+  background: var(--primary-pale);
+  border: 1.5px solid var(--primary-mid);
+  border-radius: 12px; padding: 10px 12px;
+  margin-top: 8px;
+}
+.ai-card-inner-title {
+  font-family: 'Sora',sans-serif;
+  font-size: 11px; font-weight: 800; color: var(--primary);
+  margin-bottom: 6px; display: flex; align-items: center; gap: 5px;
+}
+.ai-card-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 5px;
+}
+.ai-card-row:last-child { margin-bottom: 0; }
+.ai-card-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--primary-light); flex-shrink: 0;
+}
+.ai-card-text { font-size: 11px; font-weight: 700; color: var(--text-mid); line-height: 1.45; }
+
+/* Scan result card in chat */
+.scan-result-card {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 14px; padding: 12px; margin-top: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.src-title {
+  font-family: 'Sora',sans-serif; font-size: 12px; font-weight: 800;
+  color: var(--text-dark); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.src-finding {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  background: var(--bg); border-radius: 8px; margin-bottom: 5px;
+}
+.src-finding:last-child { margin-bottom: 0; }
+.src-sev {
+  font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 20px;
+  margin-left: auto; flex-shrink: 0;
+}
+.sev-r  { background: #fee2e2; color: #991b1b; }
+.sev-a  { background: #fef3c7; color: #92400e; }
+.sev-g  { background: var(--primary-pale); color: var(--primary); }
+.src-tooth { font-size: 11px; font-weight: 700; color: var(--text-mid); }
+
+/* Appointment suggestion */
+.appt-suggest {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 14px; padding: 12px 14px; margin-top: 8px;
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer; transition: transform 0.15s;
+}
+.appt-suggest:active { transform: scale(0.98); }
+.appt-suggest-text { flex: 1; }
+.appt-suggest-title { font-family: 'Sora',sans-serif; font-size: 12px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+.appt-suggest-sub   { font-size: 11px; color: rgba(255,255,255,0.75); font-weight: 600; }
+.appt-suggest-arrow { font-size: 18px; color: rgba(255,255,255,0.8); }
+
+/* Quick reply chips */
+.quick-replies {
+  display: flex; gap: 7px; flex-wrap: wrap; margin-top: 6px; padding-left: 36px;
+}
+.qr-chip {
+  padding: 7px 13px; border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  font-size: 12px; font-weight: 700; color: var(--primary);
+  cursor: pointer; transition: all 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+.qr-chip:hover { background: var(--primary-pale); border-color: var(--primary-light); }
+.qr-chip:active { transform: scale(0.97); }
+
+/* Typing indicator */
+.typing-indicator {
+  display: flex; align-items: flex-end; gap: 8px;
+}
+.typing-bubble {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 18px; border-bottom-left-radius: 4px;
+  padding: 12px 16px; display: flex; align-items: center; gap: 5px;
+  box-shadow: var(--shadow-sm);
+}
+.typing-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--primary-light);
+  animation: bounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.18s; }
+.typing-dot:nth-child(3) { animation-delay: 0.36s; }
+@keyframes bounce {
+  0%,60%,100% { transform: translateY(0); opacity: 0.5; }
+  30%          { transform: translateY(-6px); opacity: 1; }
+}
+
+/* ── INPUT BAR ── */
+.input-bar {
+  padding: 10px 14px 22px;
+  background: var(--card);
+  border-top: 1px solid var(--border-soft);
+  display: flex; align-items: flex-end; gap: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 -2px 12px rgba(15,110,86,0.05);
+}
+
+.input-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: flex-end; }
+.input-action-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--border-soft); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; cursor: pointer; transition: all 0.15s;
+}
+.input-action-btn:hover { background: var(--primary-pale); border-color: var(--primary-light); }
+
+.input-field-wrap {
+  flex: 1; background: var(--bg);
+  border: 2px solid var(--border); border-radius: 18px;
+  padding: 8px 14px; display: flex; align-items: flex-end; gap: 8px;
+  min-height: 40px; transition: border-color 0.2s;
+}
+.input-field-wrap:focus-within { border-color: var(--primary-light); background: #fff; }
+
+.input-field {
+  flex: 1; background: transparent; border: none; outline: none;
+  font-size: 14px; font-family: 'Plus Jakarta Sans',sans-serif;
+  color: var(--text-dark); resize: none; max-height: 90px;
+  line-height: 1.5; padding: 2px 0;
+}
+.input-field::placeholder { color: var(--text-light); }
+
+.send-btn {
+  width: 36px; height: 36px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none; display: flex; align-items: center; justify-content: center;
+  font-size: 17px; cursor: pointer; flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(15,110,86,0.3);
+  transition: transform 0.15s;
+}
+.send-btn:active { transform: scale(0.92); }
+
+@media (max-width: 480px) {
+  body { padding: 20px 10px; }
+  .phone { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div style="font-size:16px;">📶 🔋</div>
+      </div>
+
+      <!-- Chat Header -->
+      <div class="chat-header">
+        <button class="back-btn" onclick="goto('main_page.html')">←</button>
+        <div class="ai-avatar-wrap">
+          <div class="ai-avatar">🦷</div>
+          <div class="ai-online-dot"></div>
+        </div>
+        <div class="ai-info">
+          <div class="ai-name">DentalCare AI</div>
+          <div class="ai-status">Online · Dental Specialist</div>
+        </div>
+        <div class="header-actions">
+          <button class="h-btn" title="Clear chat">🗑</button>
+          <button class="h-btn" title="More options">⋯</button>
+        </div>
+      </div>
+
+      <!-- Quick Topic Pills -->
+      <div class="quick-topics">
+        <div class="topic-chip active">All</div>
+        <div class="topic-chip" onclick="selectTopic(this)">🦷 Cavity</div>
+        <div class="topic-chip" onclick="selectTopic(this)">✨ Whitening</div>
+        <div class="topic-chip" onclick="selectTopic(this)">📅 Booking</div>
+        <div class="topic-chip" onclick="selectTopic(this)">💊 Pain Relief</div>
+        <div class="topic-chip" onclick="selectTopic(this)">🪥 Hygiene</div>
+        <div class="topic-chip" onclick="selectTopic(this)">🦠 Gum Care</div>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-messages" id="chatMessages">
+
+        <!-- Date divider -->
+        <div class="date-divider">Today</div>
+
+        <!-- AI welcome message -->
+        <div class="msg-row">
+          <div class="msg-avatar">🦷</div>
+          <div>
+            <div class="bubble bubble-ai">
+              <span style="font-family:'Sora',sans-serif;font-weight:800;font-size:14px;">Hello, Jamal! 👋</span><br><br>
+              I'm your <strong>DentalCare AI Assistant</strong>. I can help you with:
+              <div class="ai-card-inner">
+                <div class="ai-card-inner-title">💬 What I can help with</div>
+                <div class="ai-card-row"><div class="ai-card-dot"></div><div class="ai-card-text">Explain your X-Ray scan results</div></div>
+                <div class="ai-card-row"><div class="ai-card-dot"></div><div class="ai-card-text">Answer dental health questions</div></div>
+                <div class="ai-card-row"><div class="ai-card-dot"></div><div class="ai-card-text">Help book appointments</div></div>
+                <div class="ai-card-row"><div class="ai-card-dot"></div><div class="ai-card-text">Post-treatment care guidance</div></div>
+              </div>
+            </div>
+            <div class="bubble-time">9:38 AM</div>
+          </div>
+        </div>
+
+        <!-- Quick reply row -->
+        <div class="quick-replies">
+          <div class="qr-chip" onclick="sendQuick(this, 'Explain my X-Ray results')">📊 My X-Ray results</div>
+          <div class="qr-chip" onclick="sendQuick(this, 'I have tooth pain')">😣 I have tooth pain</div>
+          <div class="qr-chip" onclick="sendQuick(this, 'Book an appointment')">📅 Book appointment</div>
+          <div class="qr-chip" onclick="sendQuick(this, 'Whitening options')">✨ Whitening options</div>
+        </div>
+
+        <!-- AI scan results message -->
+        <div class="msg-row">
+          <div class="msg-avatar">🦷</div>
+          <div>
+            <div class="bubble bubble-ai">
+              I noticed you recently completed an <strong>AI X-Ray Scan</strong>. Here's a summary of your findings:
+              <div class="scan-result-card">
+                <div class="src-title">🩺 Scan #DC-XRAY-0501 Results</div>
+                <div class="src-finding">
+                  <span style="font-size:14px;">🔴</span>
+                  <div class="src-tooth">Cavity · Tooth #3 (Upper Left)</div>
+                  <div class="src-sev sev-r">CRITICAL</div>
+                </div>
+                <div class="src-finding">
+                  <span style="font-size:14px;">🔴</span>
+                  <div class="src-tooth">Fracture · Tooth #14 (Upper Right)</div>
+                  <div class="src-sev sev-r">CRITICAL</div>
+                </div>
+                <div class="src-finding">
+                  <span style="font-size:14px;">🟡</span>
+                  <div class="src-tooth">Tartar · Teeth #23–25 (Lower)</div>
+                  <div class="src-sev sev-a">MODERATE</div>
+                </div>
+                <div class="src-finding">
+                  <span style="font-size:14px;">🟢</span>
+                  <div class="src-tooth">26 remaining teeth — healthy</div>
+                  <div class="src-sev sev-g">GOOD</div>
+                </div>
+              </div>
+              <div style="margin-top:10px;font-size:13px;">I recommend seeing a dentist <strong>within 7 days</strong> for the critical findings. Want me to book an appointment?</div>
+              <div class="appt-suggest" onclick="">
+                <span style="font-size:20px;">📅</span>
+                <div class="appt-suggest-text">
+                  <div class="appt-suggest-title">Book with Dr. Sarah Al-Mansoori</div>
+                  <div class="appt-suggest-sub">Today 10:30 AM · Dubai Marina</div>
+                </div>
+                <div class="appt-suggest-arrow">→</div>
+              </div>
+            </div>
+            <div class="bubble-time">9:39 AM</div>
+          </div>
+        </div>
+
+        <!-- User message -->
+        <div class="msg-row user">
+          <div>
+            <div class="bubble bubble-user">
+              What exactly is a hairline fracture and how serious is it for tooth #14?
+            </div>
+            <div class="bubble-time">9:40 AM</div>
+          </div>
+        </div>
+
+        <!-- AI response -->
+        <div class="msg-row">
+          <div class="msg-avatar">🦷</div>
+          <div>
+            <div class="bubble bubble-ai">
+              Great question, Jamal. A <strong>hairline fracture</strong> (also called a craze line) is a tiny crack in the tooth enamel. Here's what you need to know:
+              <div class="ai-card-inner">
+                <div class="ai-card-inner-title">⚠️ Tooth #14 — Fracture Details</div>
+                <div class="ai-card-row"><div class="ai-card-dot"></div><div class="ai-card-text"><strong>Location:</strong> Buccal (outer) surface, upper right molar</div></div>
+                <div class="ai-card-row"><div class="ai-card-dot"></div><div class="ai-card-text"><strong>Risk:</strong> Can propagate under biting pressure — becomes a full fracture</div></div>
+                <div class="ai-card-row"><div class="ai-card-dot"></div><div class="ai-card-text"><strong>Symptoms:</strong> Sharp pain when biting or sensitivity to temperature</div></div>
+                <div class="ai-card-row"><div class="ai-card-dot"></div><div class="ai-card-text"><strong>Treatment:</strong> Crown or bonding to seal and protect the tooth</div></div>
+              </div>
+              <div style="margin-top:8px;font-size:13px;">Avoid chewing hard foods on that side until you see the dentist. 🛡️</div>
+            </div>
+            <div class="bubble-time">9:40 AM</div>
+          </div>
+        </div>
+
+        <!-- Quick replies for this context -->
+        <div class="quick-replies" id="liveQR">
+          <div class="qr-chip" onclick="sendQuick(this,'Will it hurt during treatment?')">😬 Will it hurt?</div>
+          <div class="qr-chip" onclick="sendQuick(this,'How much does a crown cost in AED?')">💰 Cost of crown</div>
+          <div class="qr-chip" onclick="sendQuick(this,'Book appointment now')">📅 Book now</div>
+        </div>
+
+        <!-- Typing indicator placeholder (hidden by default) -->
+        <div class="typing-indicator" id="typingIndicator" style="display:none;">
+          <div class="msg-avatar">🦷</div>
+          <div class="typing-bubble">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Input Bar -->
+      <div class="input-bar">
+        <div class="input-actions">
+          <button class="input-action-btn" title="Upload image">📎</button>
+        </div>
+
+        <div class="input-field-wrap">
+          <textarea
+            class="input-field"
+            id="chatInput"
+            rows="1"
+            placeholder="Ask about your dental health..."
+            oninput="autoResize(this)"
+            onkeydown="handleKey(event)"
+          ></textarea>
+        </div>
+
+        <button class="send-btn" onclick="sendMessage()" title="Send">
+          <span style="color:#fff;font-size:17px;">↑</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+
+    function goto(page){
+    location.href = "./" + page;
+  }
+/* ── Topic filter ── */
+function selectTopic(el) {
+  document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ── Auto-resize textarea ── */
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 90) + 'px';
+}
+
+/* ── Enter to send ── */
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+/* ── Quick reply ── */
+function sendQuick(el, text) {
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+/* ── Predefined AI responses ── */
+const aiResponses = {
+  default: [
+    "That's a great question! Based on your scan data and dental profile, here's what I can tell you:\n\nYour overall dental health is good, but the two critical findings (cavity on Tooth #3 and fracture on Tooth #14) do need prompt attention. I'd recommend scheduling an appointment within the next 7 days. Would you like me to check available slots with Dr. Sarah?",
+    "I understand your concern. Let me look into that for you.\n\nBased on your DentalCare profile and scan history, I'd suggest discussing this with Dr. Sarah Al-Mansoori at your next visit. She's highly rated for exactly this type of case. Shall I arrange that?",
+    "Great point! Here's some helpful information:\n\nMaintaining good oral hygiene — brushing twice daily with fluoride toothpaste, flossing, and using mouthwash — significantly reduces the risk of cavities and gum disease. Your scan shows you're doing well on 26 out of 28 teeth! 🌟",
+  ],
+  pain: "I'm sorry to hear you're in pain. Here's what you can do right now:\n\n• Take an over-the-counter painkiller (ibuprofen works well for dental pain)\n• Avoid hot/cold foods on the painful side\n• Do NOT apply aspirin directly to the gum\n\nIf the pain is severe or accompanied by swelling, please visit the dentist urgently. Want me to check for an emergency appointment today?",
+  booking: "Of course! Let me pull up available slots for you.\n\nDr. Sarah Al-Mansoori has openings:\n📅 Today at 10:30 AM — Dubai Marina\n📅 Today at 2:00 PM — Dubai Marina\n📅 Thursday 9:00 AM — Dubai Marina\n\nWhich time works best for you? I can confirm the booking instantly.",
+  cost: "Here's a cost breakdown for a dental crown in Dubai:\n\n• Composite Crown: AED 600–900\n• Porcelain-fused Crown: AED 1,200–1,800\n• Full Zirconia Crown: AED 1,500–2,500\n\nWith your DHA insurance (40% coverage), your out-of-pocket cost would be approximately AED 720–1,500. This is just an estimate — your dentist will confirm the exact cost after examination.",
+  whitening: "Teeth whitening at DentalCare is available in 3 options:\n\n💡 LED Power Whitening — AED 1,500 (90 min, in-clinic)\n🧪 Zoom Whitening — AED 1,200 (60 min, in-clinic)\n🏠 Take-Home Kit — AED 650 (2 weeks, at home)\n\nBased on your scan, your enamel is healthy enough for professional whitening. Would you like to see a preview in the Smile Simulator? ✨",
+};
+
+let responseIdx = 0;
+
+function getAIResponse(text) {
+  const lower = text.toLowerCase();
+  if (lower.includes('pain') || lower.includes('hurt') || lower.includes('ache')) return aiResponses.pain;
+  if (lower.includes('book') || lower.includes('appointment') || lower.includes('schedule')) return aiResponses.booking;
+  if (lower.includes('cost') || lower.includes('price') || lower.includes('aed') || lower.includes('crown')) return aiResponses.cost;
+  if (lower.includes('white') || lower.includes('whitening') || lower.includes('bright')) return aiResponses.whitening;
+  const r = aiResponses.default[responseIdx % aiResponses.default.length];
+  responseIdx++;
+  return r;
+}
+
+/* ── Send message ── */
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text  = input.value.trim();
+  if (!text) return;
+
+  const container = document.getElementById('chatMessages');
+
+  // Remove existing quick replies
+  const existingQR = container.querySelectorAll('.quick-replies');
+  existingQR.forEach(qr => qr.remove());
+
+  // Add user message
+  const userRow = document.createElement('div');
+  userRow.className = 'msg-row user';
+  userRow.innerHTML = `
+    <div>
+      <div class="bubble bubble-user">${escHtml(text)}</div>
+      <div class="bubble-time">${getTime()}</div>
+    </div>`;
+  container.appendChild(userRow);
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  // Show typing
+  const typingEl = document.getElementById('typingIndicator');
+  typingEl.style.display = 'flex';
+  scrollBottom();
+
+  // AI response after delay
+  setTimeout(() => {
+    typingEl.style.display = 'none';
+
+    const response = getAIResponse(text);
+    const aiRow = document.createElement('div');
+    aiRow.className = 'msg-row';
+    aiRow.innerHTML = `
+      <div class="msg-avatar">🦷</div>
+      <div>
+        <div class="bubble bubble-ai">${formatResponse(response)}</div>
+        <div class="bubble-time">${getTime()}</div>
+      </div>`;
+    container.appendChild(aiRow);
+
+    // Add fresh quick replies
+    const qrDiv = document.createElement('div');
+    qrDiv.className = 'quick-replies';
+    qrDiv.innerHTML = `
+      <div class="qr-chip" onclick="sendQuick(this,'Tell me more')">🔍 Tell me more</div>
+      <div class="qr-chip" onclick="sendQuick(this,'Book appointment now')">📅 Book now</div>
+      <div class="qr-chip" onclick="sendQuick(this,'Any other concerns?')">💬 Other questions</div>`;
+    container.appendChild(qrDiv);
+
+    scrollBottom();
+  }, 1200 + Math.random() * 600);
+
+  scrollBottom();
+}
+
+function formatResponse(text) {
+  return escHtml(text)
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/📅|📌|💡|🧪|🏠|🌟|⚠️|🛡️|😬|💰|•/g, m => m)
+    .replace(/\n/g, '<br>');
+}
+
+function escHtml(str) {
+  return str
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function getTime() {
+  const now = new Date();
+  let h = now.getHours(), m = now.getMinutes();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m.toString().padStart(2,'0')} ${ampm}`;
+}
+
+function scrollBottom() {
+  const c = document.getElementById('chatMessages');
+  setTimeout(() => { c.scrollTop = c.scrollHeight; }, 50);
+}
+
+// Init scroll to bottom
+scrollBottom();
+</script>
+</body>
+</html>
