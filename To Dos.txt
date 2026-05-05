@@ -1,0 +1,5 @@
+on Porcelain Veneers option click , on the final page through this option there is button "Book Design Consultation" , on this button HTML page to call "Book_Design_Consultation.html"s
+on Health Passport main Screen, adjust the footer buttons overlapping with options
+Navigate back to landing page from the screens
+To generate screen for option "Register here.." on password screen
+to generate screen for "Proceed with treatment" on Treatment predictor page

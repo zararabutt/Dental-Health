@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Orthodontics - Braces Treatment</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --blue: #3b82f6;
+  --blue-light: #60a5fa;
+  --purple: #8b5cf6;
+  --gold: #f59e0b;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container {
+  max-width: 420px;
+  width: 100%;
+}
+
+.phone {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  background: #1a1a1a;
+  border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+  margin: 0 auto;
+  position: relative;
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px;
+  z-index: 100;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 35px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.status-bar {
+  height: 44px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.status-time {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.status-icons {
+  display: flex;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.screens-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.screen-view.active {
+  display: flex;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.screen-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.screen-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.top-nav {
+  padding: 16px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+}
+
+.page-title {
+  flex: 1;
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.section-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin: 24px 0 14px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  border: none;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+  transition: transform 0.2s;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 16px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+/* Hero Section */
+.hero-section {
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  padding: 32px 20px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 300px;
+  height: 300px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.25);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  line-height: 1.2;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-subtitle {
+  font-size: 16px;
+  opacity: 0.95;
+  line-height: 1.6;
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 12px;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+/* Overview Section */
+.overview-section {
+  padding: 24px 20px 100px;
+}
+
+.info-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.info-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.info-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.info-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.info-description {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+.highlight-box {
+  background: linear-gradient(to right, #dbeafe, #fff);
+  border: 2px solid var(--blue);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.highlight-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--blue);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.highlight-text {
+  font-size: 15px;
+  color: var(--text-dark);
+  line-height: 1.6;
+}
+
+/* Comparison Section */
+.comparison-section {
+  padding: 0 20px 100px;
+}
+
+.comparison-toggle {
+  display: flex;
+  background: var(--bg-light);
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.toggle-btn.active {
+  background: #fff;
+  color: var(--blue);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.comparison-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.comparison-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.comparison-subtitle {
+  font-size: 14px;
+  color: var(--text-light);
+  margin-bottom: 20px;
+}
+
+.comparison-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.comparison-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-light);
+  border-radius: 12px;
+}
+
+.comparison-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.comparison-content h4 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.comparison-content p {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+/* Assessment */
+.assessment-section {
+  padding: 0 20px 100px;
+}
+
+.question-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.question-header {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+}
+
+.answer-options {
+  display: grid;
+  gap: 10px;
+}
+
+.answer-option {
+  padding: 14px 16px;
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.answer-option.selected {
+  background: linear-gradient(to right, #dbeafe, #fff);
+  border-color: var(--blue);
+}
+
+.radio-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.answer-option.selected .radio-btn {
+  border-color: var(--blue);
+}
+
+.answer-option.selected .radio-btn::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--blue);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.result-card {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 20px;
+  padding: 24px;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.result-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.result-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.result-subtitle {
+  font-size: 15px;
+  opacity: 0.95;
+  line-height: 1.6;
+}
+
+/* Timeline */
+.timeline-section {
+  padding: 0 20px 100px;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 40px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 28px;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -40px;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  z-index: 1;
+}
+
+.timeline-content {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.timeline-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.timeline-duration {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue);
+  margin-bottom: 10px;
+}
+
+.timeline-description {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+/* Cost Calculator */
+.cost-section {
+  padding: 0 20px 100px;
+}
+
+.cost-options {
+  margin-bottom: 24px;
+}
+
+.cost-option-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cost-option-card.selected {
+  border-color: var(--blue);
+  background: linear-gradient(to right, #dbeafe, #fff);
+}
+
+.option-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.option-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.option-price {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--blue);
+}
+
+.option-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.feature-tag {
+  padding: 5px 10px;
+  background: var(--bg-light);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.option-description {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+.cost-breakdown {
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  border-radius: 18px;
+  padding: 20px;
+  color: #fff;
+  margin-bottom: 24px;
+}
+
+.cost-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.cost-row:last-child {
+  border-bottom: none;
+  padding-top: 14px;
+  margin-top: 8px;
+  border-top: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.cost-label {
+  font-size: 14px;
+}
+
+.cost-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cost-row:last-child .cost-value {
+  font-size: 24px;
+}
+
+.payment-plans {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.plan-option {
+  padding: 16px;
+  background: var(--bg-light);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.plan-option.selected {
+  border-color: var(--blue);
+  background: #dbeafe;
+}
+
+.plan-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+
+.plan-details {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+/* Orthodontist Selection */
+.doctor-section {
+  padding: 0 20px 100px;
+}
+
+.doctor-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.doctor-card.specialist {
+  border-left: 6px solid var(--blue);
+}
+
+.specialist-badge {
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+.doctor-header {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.doctor-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.doctor-info h3 {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.doctor-specialty {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 6px;
+}
+
+.doctor-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.doctor-description {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.doctor-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.highlight-tag {
+  padding: 5px 10px;
+  background: #dbeafe;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+/* Confirmation */
+.confirmation-section {
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.success-animation {
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60px;
+  margin-bottom: 28px;
+  box-shadow: 0 12px 40px rgba(59, 130, 246, 0.4);
+  animation: scaleIn 0.6s ease;
+}
+
+@keyframes scaleIn {
+  0% { transform: scale(0) rotate(0deg); }
+  50% { transform: scale(1.1) rotate(180deg); }
+  100% { transform: scale(1) rotate(360deg); }
+}
+
+.success-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.success-subtitle {
+  font-size: 16px;
+  color: var(--text-light);
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+
+.confirmation-box {
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  width: 100%;
+  text-align: left;
+}
+
+.confirmation-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.confirmation-row:last-child {
+  border-bottom: none;
+}
+
+.confirmation-label {
+  font-size: 14px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.confirmation-value {
+  font-size: 14px;
+  color: var(--text-dark);
+  font-weight: 800;
+  text-align: right;
+}
+
+.next-steps-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  width: 100%;
+  text-align: left;
+}
+
+.next-steps-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.step-number {
+  width: 28px;
+  height: 28px;
+  background: var(--blue);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.step-text {
+  font-size: 14px;
+  color: var(--text-dark);
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 20px 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <div class="screens-wrapper">
+        
+        <!-- ==================== SCREEN 1: TREATMENT OVERVIEW ==================== -->
+        <div class="screen-view active" id="overview">
+          <div class="top-nav">
+            <button class="back-btn" onclick="goto('main_page.html')">←</button>
+            <div class="page-title">Orthodontics</div>
+            <button class="back-btn" style="background: transparent;">ℹ️</button>
+          </div>
+
+          <div class="screen-content">
+            <div class="hero-section">
+              <div class="hero-badge">
+                🦷 SMILE ALIGNMENT
+              </div>
+              <h1 class="hero-title">Orthodontic Treatment</h1>
+              <p class="hero-subtitle">
+                Straighten your teeth and improve your bite with modern orthodontic solutions
+              </p>
+
+              <div class="hero-stats">
+                <div class="stat-item">
+                  <div class="stat-value">12-24</div>
+                  <div class="stat-label">Months Avg.</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value">96%</div>
+                  <div class="stat-label">Success Rate</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value">7-14</div>
+                  <div class="stat-label">Years Lasting</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="overview-section">
+              <div class="section-title">How It Works</div>
+
+              <div class="info-card">
+                <div class="info-header">
+                  <div class="info-icon" style="background: #dbeafe;">🔧</div>
+                  <div class="info-title">Gentle Tooth Movement</div>
+                </div>
+                <div class="info-description">
+                  Braces apply continuous gentle pressure to gradually move teeth into proper alignment. The process works with your body's natural bone remodeling.
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="info-header">
+                  <div class="info-icon" style="background: #dcfce7;">📐</div>
+                  <div class="info-title">Customized Treatment Plan</div>
+                </div>
+                <div class="info-description">
+                  Every smile is unique. Your orthodontist designs a personalized plan based on digital scans, X-rays, and your specific alignment needs.
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="info-header">
+                  <div class="info-icon" style="background: #fef3c7;">⏱️</div>
+                  <div class="info-title">Regular Adjustments</div>
+                </div>
+                <div class="info-description">
+                  Monthly visits to tighten and adjust braces ensure steady progress. Each adjustment is quick (15-30 minutes) and pain-free.
+                </div>
+              </div>
+
+              <div class="highlight-box">
+                <div class="highlight-title">Perfect For:</div>
+                <div class="highlight-text">
+                  Crooked teeth • Overbite/Underbite • Gaps • Crowded teeth • Misaligned jaw • Crossbite
+                </div>
+              </div>
+
+              <button class="btn-primary" onclick="navigateTo('comparison')">Compare Treatment Options</button>
+              <button class="btn-secondary" style="margin-top: 12px;" onclick="navigateTo('assessment')">Am I a Candidate?</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 2: BRACES VS INVISALIGN ==================== -->
+        <div class="screen-view" id="comparison">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('overview')">←</button>
+            <div class="page-title">Treatment Options</div>
+            <button class="back-btn" style="background: transparent;">⚖️</button>
+          </div>
+
+          <div class="screen-content comparison-section">
+            <div style="background: linear-gradient(to bottom, var(--blue), var(--blue-light)); padding: 20px; color: #fff; text-align: center;">
+              <div style="font-size: 14px; font-weight: 800; margin-bottom: 8px; opacity: 0.9;">SIDE-BY-SIDE COMPARISON</div>
+              <div style="font-size: 16px; line-height: 1.5;">Choose the treatment that fits your lifestyle</div>
+            </div>
+
+            <div style="padding: 20px;">
+              <div class="comparison-toggle">
+                <button class="toggle-btn active">Traditional Braces</button>
+                <button class="toggle-btn">Clear Aligners</button>
+              </div>
+
+              <div class="comparison-card">
+                <div class="comparison-title">Traditional Metal Braces</div>
+                <div class="comparison-subtitle">Most effective for complex cases • Fastest results</div>
+
+                <div class="comparison-grid">
+                  <div class="comparison-row">
+                    <div class="comparison-icon">✓</div>
+                    <div class="comparison-content">
+                      <h4>Most Powerful</h4>
+                      <p>Can fix severe misalignment that aligners can't</p>
+                    </div>
+                  </div>
+
+                  <div class="comparison-row">
+                    <div class="comparison-icon">✓</div>
+                    <div class="comparison-content">
+                      <h4>Fastest Treatment</h4>
+                      <p>Average 12-18 months vs 18-24 for aligners</p>
+                    </div>
+                  </div>
+
+                  <div class="comparison-row">
+                    <div class="comparison-icon">✓</div>
+                    <div class="comparison-content">
+                      <h4>Always Working</h4>
+                      <p>Can't be removed, ensuring 24/7 treatment</p>
+                    </div>
+                  </div>
+
+                  <div class="comparison-row">
+                    <div class="comparison-icon">✓</div>
+                    <div class="comparison-content">
+                      <h4>Most Affordable</h4>
+                      <p>AED 8,000-12,000 vs AED 15,000-25,000 aligners</p>
+                    </div>
+                  </div>
+
+                  <div class="comparison-row">
+                    <div class="comparison-icon">✓</div>
+                    <div class="comparison-content">
+                      <h4>Predictable Results</h4>
+                      <p>Not dependent on patient compliance</p>
+                    </div>
+                  </div>
+
+                  <div class="comparison-row">
+                    <div class="comparison-icon">✓</div>
+                    <div class="comparison-content">
+                      <h4>Personalized Colors</h4>
+                      <p>Choose bracket colors to express yourself</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="comparison-card" style="border-color: var(--purple); background: linear-gradient(to right, #f5f3ff, #fff);">
+                <div class="comparison-title">Clear Aligners (Invisalign)</div>
+                <div class="comparison-subtitle">Nearly invisible • Removable • Premium option</div>
+
+                <div class="comparison-grid">
+                  <div class="comparison-row">
+                    <div class="comparison-icon" style="background: var(--purple);">✓</div>
+                    <div class="comparison-content">
+                      <h4>Nearly Invisible</h4>
+                      <p>Clear plastic trays are barely noticeable</p>
+                    </div>
+                  </div>
+
+                  <div class="comparison-row">
+                    <div class="comparison-icon" style="background: var(--purple);">✓</div>
+                    <div class="comparison-content">
+                      <h4>Removable</h4>
+                      <p>Take out for eating, photos, special occasions</p>
+                    </div>
+                  </div>
+
+                  <div class="comparison-row">
+                    <div class="comparison-icon" style="background: var(--purple);">✓</div>
+                    <div class="comparison-content">
+                      <h4>Easier Cleaning</h4>
+                      <p>Brush and floss normally without obstacles</p>
+                    </div>
+                  </div>
+
+                  <div class="comparison-row">
+                    <div class="comparison-icon" style="background: var(--purple);">✓</div>
+                    <div class="comparison-content">
+                      <h4>No Food Restrictions</h4>
+                      <p>Remove to eat anything you want</p>
+                    </div>
+                  </div>
+
+                  <div class="comparison-row">
+                    <div class="comparison-icon" style="background: var(--purple);">✓</div>
+                    <div class="comparison-content">
+                      <h4>Comfortable</h4>
+                      <p>Smooth plastic, no sharp brackets or wires</p>
+                    </div>
+                  </div>
+
+                  <div class="comparison-row">
+                    <div class="comparison-icon" style="background: var(--purple);">✓</div>
+                    <div class="comparison-content">
+                      <h4>Fewer Visits</h4>
+                      <p>Check-ups every 6-8 weeks vs monthly</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn-primary" onclick="navigateTo('assessment')">Find My Best Option</button>
+              <button class="btn-secondary" style="margin-top: 12px;" onclick="navigateTo('cost')">Compare Pricing</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 3: CANDIDATE ASSESSMENT ==================== -->
+        <div class="screen-view" id="assessment">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('comparison')">←</button>
+            <div class="page-title">Quick Assessment</div>
+          </div>
+
+          <div class="screen-content assessment-section">
+            <div style="background: var(--bg-light); padding: 18px 20px; border-bottom: 2px solid var(--border);">
+              <div style="font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 6px;">ELIGIBILITY CHECK</div>
+              <div style="font-size: 13px; color: var(--text-light);">Answer 4 questions to see if you're a candidate for braces</div>
+            </div>
+
+            <div style="padding: 20px 20px 100px;">
+              <div class="question-card">
+                <div class="question-header">1. What's your main concern?</div>
+                <div class="answer-options">
+                  <div class="answer-option selected">
+                    <div class="radio-btn"></div>
+                    <span>Crooked or misaligned teeth</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Overbite or underbite</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Gaps between teeth</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Crowded teeth</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="question-card">
+                <div class="question-header">2. How old are you?</div>
+                <div class="answer-options">
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Under 18</span>
+                  </div>
+                  <div class="answer-option selected">
+                    <div class="radio-btn"></div>
+                    <span>18-35</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>36-50</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Over 50</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="question-card">
+                <div class="question-header">3. Do you have healthy gums and teeth?</div>
+                <div class="answer-options">
+                  <div class="answer-option selected">
+                    <div class="radio-btn"></div>
+                    <span>Yes, no cavities or gum disease</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Minor issues (1-2 cavities)</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Active gum disease or decay</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="question-card">
+                <div class="question-header">4. What's your priority?</div>
+                <div class="answer-options">
+                  <div class="answer-option selected">
+                    <div class="radio-btn"></div>
+                    <span>Best results (don't mind visibility)</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Discreet appearance (willing to pay more)</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Budget-friendly option</span>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn-primary" onclick="navigateTo('result')">See My Results</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 4: ASSESSMENT RESULT ==================== -->
+        <div class="screen-view" id="result">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('assessment')">←</button>
+            <div class="page-title">Your Results</div>
+          </div>
+
+          <div class="screen-content" style="padding: 24px 20px 100px;">
+            <div class="result-card">
+              <div class="result-icon">🎯</div>
+              <div class="result-title">Perfect Candidate!</div>
+              <div class="result-subtitle">
+                Based on your answers, traditional metal braces are your best option for fastest, most effective results.
+              </div>
+            </div>
+
+            <div class="section-title">Recommended Treatment</div>
+
+            <div class="info-card" style="border-color: var(--blue); border-left: 6px solid var(--blue);">
+              <div class="info-header">
+                <div class="info-icon" style="background: #dbeafe;">🦷</div>
+                <div class="info-title">Metal Braces</div>
+              </div>
+              <div class="info-description">
+                Most effective for your crooked teeth. Expected treatment: 14-16 months with monthly adjustments. Cost: AED 9,500 (0% financing available).
+              </div>
+            </div>
+
+            <div class="section-title">Why This Recommendation?</div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #dcfce7;">✓</div>
+                <div class="info-title">Ideal Age Range</div>
+              </div>
+              <div class="info-description">
+                At 18-35, your bone is still adaptable, making treatment faster and more effective.
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #dcfce7;">✓</div>
+                <div class="info-title">Healthy Foundation</div>
+              </div>
+              <div class="info-description">
+                Your healthy gums and teeth provide the perfect base for successful orthodontic treatment.
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #dcfce7;">✓</div>
+                <div class="info-title">Results-Focused</div>
+              </div>
+              <div class="info-description">
+                Metal braces deliver the best results in the shortest time, matching your priority perfectly.
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('timeline')">View Treatment Timeline</button>
+            <button class="btn-secondary" style="margin-top: 12px;" onclick="navigateTo('cost')">See Pricing Options</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 5: TREATMENT TIMELINE ==================== -->
+        <div class="screen-view" id="timeline">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('result')">←</button>
+            <div class="page-title">Treatment Journey</div>
+          </div>
+
+          <div class="screen-content timeline-section">
+            <div style="background: var(--bg-light); padding: 18px 20px; border-bottom: 2px solid var(--border);">
+              <div style="font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 6px;">YOUR 14-16 MONTH JOURNEY</div>
+              <div style="font-size: 13px; color: var(--text-light);">Step-by-step guide to your new smile</div>
+            </div>
+
+            <div style="padding: 24px 0 100px;">
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="timeline-dot">1</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Initial Consultation</div>
+                    <div class="timeline-duration">Week 1 • 1 hour</div>
+                    <div class="timeline-description">
+                      Digital scan, X-rays, photos. Orthodontist creates custom treatment plan and shows you expected results.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-dot">2</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Braces Installation</div>
+                    <div class="timeline-duration">Week 2 • 2 hours</div>
+                    <div class="timeline-description">
+                      Brackets bonded to teeth, wires inserted. You'll choose bracket colors. Mild discomfort for 3-5 days.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-dot">3</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Monthly Adjustments (12-14 visits)</div>
+                    <div class="timeline-duration">Months 1-14 • 20-30 min each</div>
+                    <div class="timeline-description">
+                      Wires tightened, progress checked. Change bracket colors each visit. Teeth gradually move into position.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-dot">4</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Mid-Treatment Check</div>
+                    <div class="timeline-duration">Month 7 • 30 minutes</div>
+                    <div class="timeline-description">
+                      New scans to track progress. Treatment timeline adjusted if needed. You'll see significant improvement.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-dot">5</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Braces Removal</div>
+                    <div class="timeline-duration">Month 14-16 • 1 hour</div>
+                    <div class="timeline-description">
+                      Brackets removed, teeth polished. Professional cleaning included. You'll see your new smile!
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-dot">6</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Retainer Phase</div>
+                    <div class="timeline-duration">Ongoing • Wear nightly</div>
+                    <div class="timeline-description">
+                      Custom retainer keeps teeth in place. Wear 22hrs/day for 6 months, then nightly forever.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="padding: 0 20px 20px;">
+              <button class="btn-primary" onclick="navigateTo('cost')">View Pricing & Payment Plans</button>
+              <button class="btn-secondary" style="margin-top: 12px;" onclick="navigateTo('orthodontist')">Find My Orthodontist</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 6: COST & PAYMENT ==================== -->
+        <div class="screen-view" id="cost">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('timeline')">←</button>
+            <div class="page-title">Pricing Options</div>
+          </div>
+
+          <div class="screen-content cost-section">
+            <div style="background: linear-gradient(to bottom, var(--blue), var(--blue-light)); padding: 20px; color: #fff; text-align: center; margin-bottom: 24px;">
+              <div style="font-size: 14px; font-weight: 800; margin-bottom: 8px; opacity: 0.9;">TRANSPARENT PRICING</div>
+              <div style="font-size: 16px; line-height: 1.5;">Choose the package that fits your budget</div>
+            </div>
+
+            <div class="cost-options">
+              <div class="cost-option-card selected">
+                <div class="option-header">
+                  <div class="option-title">Standard Metal Braces</div>
+                  <div class="option-price">AED 9,500</div>
+                </div>
+                <div class="option-features">
+                  <span class="feature-tag">Most Popular</span>
+                  <span class="feature-tag">14-18 months</span>
+                  <span class="feature-tag">Monthly visits</span>
+                </div>
+                <div class="option-description">
+                  Traditional metal brackets and wires. Proven effective, budget-friendly. Includes all adjustments and retainers.
+                </div>
+              </div>
+
+              <div class="cost-option-card">
+                <div class="option-header">
+                  <div class="option-title">Ceramic Braces</div>
+                  <div class="option-price">AED 13,000</div>
+                </div>
+                <div class="option-features">
+                  <span class="feature-tag">Tooth-colored</span>
+                  <span class="feature-tag">Less visible</span>
+                  <span class="feature-tag">Same results</span>
+                </div>
+                <div class="option-description">
+                  Clear or tooth-colored brackets blend with teeth. More discreet than metal while just as effective.
+                </div>
+              </div>
+
+              <div class="cost-option-card">
+                <div class="option-header">
+                  <div class="option-title">Lingual Braces</div>
+                  <div class="option-price">AED 18,000</div>
+                </div>
+                <div class="option-features">
+                  <span class="feature-tag">100% Hidden</span>
+                  <span class="feature-tag">Behind teeth</span>
+                  <span class="feature-tag">Premium</span>
+                </div>
+                <div class="option-description">
+                  Brackets placed on back of teeth. Completely invisible from outside. Premium option for professionals.
+                </div>
+              </div>
+            </div>
+
+            <div class="cost-breakdown">
+              <div style="font-size: 14px; font-weight: 800; margin-bottom: 16px; opacity: 0.9;">WHAT'S INCLUDED</div>
+              
+              <div class="cost-row">
+                <div class="cost-label">Initial Consultation & Scans</div>
+                <div class="cost-value">AED 500</div>
+              </div>
+
+              <div class="cost-row">
+                <div class="cost-label">Braces Installation</div>
+                <div class="cost-value">AED 3,000</div>
+              </div>
+
+              <div class="cost-row">
+                <div class="cost-label">Monthly Adjustments (14×)</div>
+                <div class="cost-value">AED 4,200</div>
+              </div>
+
+              <div class="cost-row">
+                <div class="cost-label">Removal & Retainers</div>
+                <div class="cost-value">AED 1,800</div>
+              </div>
+
+              <div class="cost-row">
+                <div class="cost-label">Total Package</div>
+                <div class="cost-value">AED 9,500</div>
+              </div>
+            </div>
+
+            <div class="payment-plans">
+              <div style="font-size: 16px; font-weight: 800; color: var(--text-dark); margin-bottom: 14px;">Payment Plans</div>
+              
+              <div class="plan-option">
+                <div class="plan-title">💳 Pay in Full (5% Discount)</div>
+                <div class="plan-details">AED 9,025 one-time payment</div>
+              </div>
+
+              <div class="plan-option selected">
+                <div class="plan-title">📅 12-Month Plan</div>
+                <div class="plan-details">AED 792 × 12 months • 0% interest</div>
+              </div>
+
+              <div class="plan-option">
+                <div class="plan-title">📅 18-Month Plan</div>
+                <div class="plan-details">AED 528 × 18 months • 0% interest</div>
+              </div>
+
+              <div class="plan-option">
+                <div class="plan-title">🏦 Insurance Coverage</div>
+                <div class="plan-details">Most plans cover 20-50% • We'll verify</div>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('orthodontist')">Book Consultation</button>
+            <button class="btn-secondary" style="margin-top: 12px;">Download Quote (PDF)</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 7: ORTHODONTIST SELECTION ==================== -->
+        <div class="screen-view" id="orthodontist">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('cost')">←</button>
+            <div class="page-title">Choose Orthodontist</div>
+          </div>
+
+          <div class="screen-content doctor-section">
+            <div style="background: linear-gradient(to right, #dbeafe, #fff); border: 2px solid var(--blue); border-radius: 14px; padding: 14px; margin: 0 20px 20px; display: flex; align-items: center; gap: 12px;">
+              <div style="font-size: 32px;">🏆</div>
+              <div style="flex: 1;">
+                <div style="font-size: 13px; font-weight: 800; color: var(--blue); margin-bottom: 4px; text-transform: uppercase;">BOARD-CERTIFIED SPECIALISTS</div>
+                <div style="font-size: 13px; color: var(--text-dark); line-height: 1.4;">All orthodontists have completed 3+ years specialty training</div>
+              </div>
+            </div>
+
+            <div class="section-title" style="padding: 0 20px;">Top Rated Orthodontists</div>
+
+            <div style="padding: 0 20px;">
+              <div class="doctor-card specialist">
+                <div class="specialist-badge">⭐ TOP RATED</div>
+                <div class="doctor-header">
+                  <div class="doctor-avatar">👨‍⚕️</div>
+                  <div class="doctor-info">
+                    <h3>Dr. Ahmed Al Farsi</h3>
+                    <div class="doctor-specialty">Board-Certified Orthodontist</div>
+                    <div class="doctor-meta">
+                      <span>⭐ 4.9 (523)</span>
+                      <span>📍 2.1 km</span>
+                      <span>🏆 22 years</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="doctor-description">
+                  Pioneered early intervention orthodontics in UAE. Specializes in complex cases and adult treatment. Featured in Gulf News 2023.
+                </div>
+                <div class="doctor-highlights">
+                  <span class="highlight-tag">2,800+ Cases</span>
+                  <span class="highlight-tag">DHA Gold Star</span>
+                  <span class="highlight-tag">Invisalign Diamond</span>
+                </div>
+                <div style="background: #dcfce7; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--primary); text-align: center;">
+                  Next available: Tomorrow 4:00 PM
+                </div>
+              </div>
+
+              <div class="doctor-card">
+                <div class="doctor-header">
+                  <div class="doctor-avatar" style="background: linear-gradient(135deg, var(--purple), #a78bfa);">👩‍⚕️</div>
+                  <div class="doctor-info">
+                    <h3>Dr. Layla Hassan</h3>
+                    <div class="doctor-specialty">Orthodontic Specialist</div>
+                    <div class="doctor-meta">
+                      <span>⭐ 4.8 (387)</span>
+                      <span>📍 3.7 km</span>
+                      <span>🏆 16 years</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="doctor-description">
+                  Gentle approach perfect for anxious patients. Specialist in teen and adult orthodontics. Uses latest 3D imaging technology.
+                </div>
+                <div class="doctor-highlights">
+                  <span class="highlight-tag">Female Specialist</span>
+                  <span class="highlight-tag">Pain-Free Tech</span>
+                  <span class="highlight-tag">Weekend Hours</span>
+                </div>
+                <div style="background: #fef3c7; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #d97706; text-align: center;">
+                  Next available: Dec 31 10:00 AM
+                </div>
+              </div>
+
+              <div class="doctor-card">
+                <div class="doctor-header">
+                  <div class="doctor-avatar" style="background: linear-gradient(135deg, var(--primary), var(--primary-light));">👨‍⚕️</div>
+                  <div class="doctor-info">
+                    <h3>Dr. James Thompson</h3>
+                    <div class="doctor-specialty">Orthodontics & Dentofacial Ortho</div>
+                    <div class="doctor-meta">
+                      <span>⭐ 4.9 (441)</span>
+                      <span>📍 5.2 km</span>
+                      <span>🏆 19 years</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="doctor-description">
+                  UK trained, dual specialty in orthodontics and jaw surgery. Expert in correcting severe bite problems.
+                </div>
+                <div class="doctor-highlights">
+                  <span class="highlight-tag">UK Trained</span>
+                  <span class="highlight-tag">Complex Cases</span>
+                  <span class="highlight-tag">Jaw Specialist</span>
+                </div>
+                <div style="background: #dcfce7; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--primary); text-align: center;">
+                  Next available: Jan 3 2:00 PM
+                </div>
+              </div>
+
+              <button class="btn-primary" onclick="navigateTo('confirmation')">Book with Dr. Ahmed Al Farsi</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 8: CONFIRMATION ==================== -->
+        <div class="screen-view" id="confirmation">
+          <div class="screen-content confirmation-section">
+            <div class="success-animation">✓</div>
+            
+            <h2 class="success-title">Consultation Booked!</h2>
+            <p class="success-subtitle">You're one step closer to your perfect smile. Dr. Al Farsi will create your personalized treatment plan.</p>
+
+            <div class="confirmation-box">
+              <div class="confirmation-row">
+                <div class="confirmation-label">Booking ID</div>
+                <div class="confirmation-value">#ORT-73941</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Service</div>
+                <div class="confirmation-value">Orthodontic Consultation</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Orthodontist</div>
+                <div class="confirmation-value">Dr. Ahmed Al Farsi</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Date & Time</div>
+                <div class="confirmation-value">Dec 30, 4:00 PM</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Clinic</div>
+                <div class="confirmation-value">Dubai Healthcare City</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Estimated Cost</div>
+                <div class="confirmation-value">AED 9,500</div>
+              </div>
+            </div>
+
+            <div class="next-steps-card">
+              <h3>What to Bring</h3>
+              
+              <div class="step-item">
+                <div class="step-number">1</div>
+                <div class="step-text">Previous dental X-rays (if you have them from last 6 months)</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">2</div>
+                <div class="step-text">List of current medications and any medical conditions</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">3</div>
+                <div class="step-text">Insurance card if you plan to use dental coverage</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">4</div>
+                <div class="step-text">Questions about treatment timeline, pain management, or costs</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">5</div>
+                <div class="step-text">Photos of smiles you admire (for reference)</div>
+              </div>
+            </div>
+
+            <div style="background: linear-gradient(to right, #dbeafe, #fff); border: 2px solid var(--blue); border-radius: 14px; padding: 16px; margin-bottom: 24px; text-align: left;">
+              <div style="font-size: 13px; font-weight: 800; color: var(--blue); margin-bottom: 8px;">💡 FIRST VISIT DETAILS</div>
+              <div style="font-size: 14px; color: var(--text-dark); line-height: 1.5;">
+                The consultation takes 60 minutes. You'll get digital scans, X-rays, treatment plan, cost breakdown, and see a preview of your future smile.
+              </div>
+            </div>
+
+            <button class="btn-primary">Add to Calendar</button>
+            <button class="btn-secondary" style="margin-top: 12px;">Download Confirmation</button>
+            <button class="btn-secondary" style="margin-top: 12px;">View Treatment Plan</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentScreen = 'overview';
+
+function navigateTo(screenId) {
+  const current = document.getElementById(currentScreen);
+  const next = document.getElementById(screenId);
+  
+  if (!next) {
+    console.error('Screen not found:', screenId);
+    return;
+  }
+  
+  current.classList.remove('active');
+  next.classList.add('active');
+  
+  currentScreen = screenId;
+  
+  const content = next.querySelector('.screen-content');
+  if (content) {
+    content.scrollTop = 0;
+  }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('Orthodontics Treatment loaded');
+});
+
+  function goto(page){
+    location.href = "./" + page;
+  }
+</script>
+
+</body>
+</html>

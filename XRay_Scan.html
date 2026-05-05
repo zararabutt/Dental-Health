@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI X-Ray Analysis | DentalCare</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+:root {
+  --primary:        #0f6e56;
+  --primary-light:  #1d9e75;
+  --primary-pale:   #e8f8f2;
+  --primary-mid:    #d1fae5;
+  --accent:         #f59e0b;
+  --danger:         #ef4444;
+  --danger-pale:    #fff1f0;
+  --text-dark:      #0f2027;
+  --text-mid:       #334155;
+  --text-light:     #64748b;
+  --border:         #e2e8f2;
+  --border-soft:    #f1f5f9;
+  --bg:             #f4f7fb;
+  --card:           #ffffff;
+  --shadow-sm:      0 2px 10px rgba(15,32,39,0.06);
+  --shadow-md:      0 8px 24px rgba(15,32,39,0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #dde8f0 0%, #c8d8e8 100%);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container { max-width: 420px; width: 100%; }
+
+.phone {
+  width: 100%; max-width: 390px; height: 844px;
+  background: #dce8f0; border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(15,32,39,0.2),
+              0 0 0 1px rgba(255,255,255,0.7),
+              inset 0 0 0 1px rgba(255,255,255,0.4);
+  margin: 0 auto; position: relative;
+}
+.phone::before {
+  content: '';
+  position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 150px; height: 30px;
+  background: #cdd8e4;
+  border-radius: 0 0 20px 20px; z-index: 100;
+}
+
+.screen {
+  width: 100%; height: 100%;
+  background: var(--bg); border-radius: 35px;
+  overflow: hidden; display: flex; flex-direction: column;
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+/* ── STATUS BAR ── */
+.status-bar {
+  height: 44px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; background: var(--card);
+  border-bottom: 1px solid var(--border-soft); z-index: 10;
+}
+.status-time { font-family: 'Sora',sans-serif; font-size: 15px; font-weight: 700; color: var(--text-dark); }
+
+/* ── TOP NAV ── */
+.top-nav {
+  padding: 10px 20px 14px;
+  display: flex; align-items: center; gap: 14px;
+  background: var(--card); border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0; z-index: 10;
+}
+.back-btn {
+  width: 36px; height: 36px; border-radius: 12px;
+  background: var(--border-soft); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer; color: var(--text-dark); flex-shrink: 0;
+  transition: all 0.15s;
+}
+.back-btn:hover { background: var(--primary-pale); border-color: var(--primary-light); }
+.page-title {
+  font-family: 'Sora',sans-serif;
+  font-size: 18px; font-weight: 800; color: var(--text-dark); flex: 1;
+}
+.live-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: #fef2f2; border: 1.5px solid #fca5a5;
+  border-radius: 20px; padding: 5px 12px;
+}
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--danger);
+  animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+.live-label { font-family: 'JetBrains Mono',monospace; font-size: 10px; font-weight: 700; color: var(--danger); letter-spacing: 0.05em; }
+
+/* ── SCROLLABLE BODY ── */
+.screen-content {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  background: var(--bg);
+}
+.screen-content::-webkit-scrollbar { width: 3px; }
+.screen-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ══════════════════════════════════════
+   X-RAY VIEWPORT
+══════════════════════════════════════ */
+.xray-viewport {
+  margin: 14px 16px 0;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #0f1e2c 0%, #162435 50%, #0a1520 100%);
+  height: 248px;
+  position: relative; overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(29,158,117,0.2);
+  box-shadow: 0 12px 36px rgba(15,32,39,0.15), inset 0 0 60px rgba(0,0,0,0.3);
+}
+
+/* Corner brackets */
+.corner {
+  position: absolute; width: 20px; height: 20px; z-index: 20;
+}
+.corner::before, .corner::after { content: ''; position: absolute; background: var(--primary-light); border-radius: 2px; }
+.corner::before { width: 100%; height: 2px; top: 0; left: 0; }
+.corner::after  { width: 2px; height: 100%; top: 0; left: 0; }
+.corner.tl { top: 14px; left: 14px; }
+.corner.tr { top: 14px; right: 14px; transform: rotate(90deg); }
+.corner.bl { bottom: 14px; left: 14px; transform: rotate(270deg); }
+.corner.br { bottom: 14px; right: 14px; transform: rotate(180deg); }
+
+/* Scan line */
+.scan-line {
+  position: absolute; left: 10px; right: 10px; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(29,158,117,0.8), #7fffd4, rgba(29,158,117,0.8), transparent);
+  box-shadow: 0 0 14px 4px rgba(29,158,117,0.35);
+  z-index: 15; animation: scanMove 2.6s ease-in-out infinite;
+}
+@keyframes scanMove {
+  0%   { top: 20px; opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { opacity: 1; }
+  100% { top: calc(100% - 20px); opacity: 0; }
+}
+
+/* Grid overlay */
+.xray-viewport::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background-image:
+    linear-gradient(rgba(29,158,117,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29,158,117,0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Teeth SVG wrapper */
+.xray-img-wrap {
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center;
+}
+.teeth-svg {
+  width: 88%; height: auto;
+  filter: drop-shadow(0 0 18px rgba(29,158,117,0.25));
+  animation: breathe 3.2s ease-in-out infinite;
+}
+@keyframes breathe { 0%,100%{transform:scale(1);} 50%{transform:scale(1.012);} }
+
+/* Detection pins */
+.pin {
+  position: absolute; z-index: 18;
+  animation: pinPulse 2.2s ease-in-out infinite;
+}
+@keyframes pinPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.18);} }
+.pin-ring {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid; display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.pin-ring::before {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  border: 1px solid; opacity: 0.3;
+  animation: ripple 2.2s ease-in-out infinite;
+}
+@keyframes ripple { 0%{transform:scale(0.85);opacity:0.4;} 100%{transform:scale(1.35);opacity:0;} }
+.pin-dot { width: 9px; height: 9px; border-radius: 50%; }
+.pin-danger .pin-ring { border-color: var(--danger); }
+.pin-danger .pin-ring::before { border-color: var(--danger); }
+.pin-danger .pin-dot { background: var(--danger); }
+.pin-warning .pin-ring { border-color: var(--accent); }
+.pin-warning .pin-ring::before { border-color: var(--accent); }
+.pin-warning .pin-dot { background: var(--accent); }
+.pin-ok .pin-ring { border-color: var(--primary-light); }
+.pin-ok .pin-ring::before { border-color: var(--primary-light); }
+.pin-ok .pin-dot { background: var(--primary-light); }
+
+.pin-label {
+  position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+  border-radius: 6px; padding: 2px 8px;
+  font-family: 'JetBrains Mono',monospace; font-size: 9px; font-weight: 700;
+  white-space: nowrap; background: rgba(15,30,44,0.92); backdrop-filter: blur(4px);
+}
+.pin-label.danger  { color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+.pin-label.warning { color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+.pin-label.ok      { color: #6ee7b7; border: 1px solid rgba(29,158,117,0.35); }
+
+/* Shade badge top-right */
+.shade-badge {
+  position: absolute; top: 12px; right: 12px; z-index: 20;
+  background: rgba(15,30,44,0.75); backdrop-filter: blur(8px);
+  border: 1px solid rgba(29,158,117,0.3); border-radius: 10px;
+  padding: 6px 10px; text-align: center;
+}
+.shade-lbl { font-family: 'JetBrains Mono',monospace; font-size: 8px; font-weight: 700; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.08em; }
+.shade-val { font-family: 'Sora',sans-serif; font-size: 14px; font-weight: 800; color: #6ee7b7; }
+
+/* Analysis progress bar */
+.analysis-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(to top, rgba(10,21,32,0.95), transparent);
+  padding: 10px 14px 12px;
+  display: flex; align-items: center; gap: 10px; z-index: 16;
+}
+.analysis-lbl { font-family: 'JetBrains Mono',monospace; font-size: 10px; font-weight: 700; color: var(--primary-light); }
+.progress-track { flex: 1; height: 4px; background: rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden; }
+.progress-fill  { height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-light)); border-radius: 2px; animation: prog 2.6s ease-in-out infinite; }
+@keyframes prog { 0%{width:0%;} 100%{width:100%;} }
+.analysis-pct { font-family: 'JetBrains Mono',monospace; font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.7); }
+
+/* ══════════════════════════════════════
+   BODY CONTENT
+══════════════════════════════════════ */
+.body-pad { padding: 0 16px 100px; }
+
+/* ── SECTION LABEL ── */
+.sect-lbl {
+  font-size: 11px; font-weight: 800; color: var(--text-light);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin: 18px 0 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.sect-lbl::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── STATS ROW ── */
+.stats-row {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 10px;
+  margin-bottom: 0;
+}
+.stat-tile {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 16px; padding: 14px 10px; text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.stat-val {
+  font-family: 'Sora',sans-serif;
+  font-size: 22px; font-weight: 800; margin-bottom: 4px;
+}
+.stat-lbl {
+  font-family: 'JetBrains Mono',monospace;
+  font-size: 9px; font-weight: 700; color: var(--text-light);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.stat-val.green  { color: var(--primary); }
+.stat-val.amber  { color: var(--accent); }
+.stat-val.red    { color: var(--danger); }
+
+/* ── CONFIDENCE CARD ── */
+.confidence-card {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 18px; padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.conf-row {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+}
+.conf-label {
+  font-size: 13px; font-weight: 700; color: var(--text-mid);
+  display: flex; align-items: center; gap: 6px;
+}
+.conf-pct { font-family: 'JetBrains Mono',monospace; font-size: 13px; font-weight: 800; color: var(--primary); }
+.conf-track { height: 6px; background: var(--border-soft); border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+.conf-fill  { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--primary), var(--primary-light)); }
+.conf-fill.amber { background: linear-gradient(90deg, #d97706, var(--accent)); }
+.conf-row:last-child { margin-bottom: 0; }
+.conf-track:last-child { margin-bottom: 0; }
+
+/* ── FINDING CARDS ── */
+.finding-card {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 18px; padding: 14px;
+  margin-bottom: 10px; display: flex; align-items: flex-start; gap: 12px;
+  position: relative; overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s;
+}
+.finding-card:active { transform: scale(0.985); }
+.finding-card::before {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
+  border-radius: 18px 0 0 18px;
+}
+.finding-card.danger::before  { background: var(--danger); }
+.finding-card.warning::before { background: var(--accent); }
+.finding-card.ok::before      { background: var(--primary-light); }
+
+.finding-icon {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.finding-icon.danger  { background: #fef2f2; }
+.finding-icon.warning { background: #fefce8; }
+.finding-icon.ok      { background: var(--primary-pale); }
+
+.finding-title { font-family: 'Sora',sans-serif; font-size: 13px; font-weight: 800; color: var(--text-dark); margin-bottom: 3px; }
+.finding-desc  { font-size: 11px; color: var(--text-light); font-weight: 600; line-height: 1.5; margin-bottom: 8px; }
+.finding-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px;
+  font-family: 'JetBrains Mono',monospace; font-size: 9px; font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.badge-danger  { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+.badge-warning { background: #fefce8; color: #92400e; border: 1px solid #fcd34d; }
+.badge-ok      { background: var(--primary-pale); color: var(--primary); border: 1px solid var(--primary-mid); }
+
+.tooth-ref { margin-left: auto; flex-shrink: 0; text-align: right; }
+.tooth-ref-num  { font-family: 'JetBrains Mono',monospace; font-size: 11px; font-weight: 700; color: var(--text-light); }
+.tooth-ref-side { font-size: 10px; color: var(--text-light); font-weight: 600; }
+
+/* ── TOOTH MAP ── */
+.tooth-map-card {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 18px; padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.tm-title { font-family: 'Sora',sans-serif; font-size: 13px; font-weight: 800; color: var(--text-dark); margin-bottom: 14px; }
+.tm-jaw-label {
+  font-family: 'JetBrains Mono',monospace; font-size: 9px; font-weight: 700;
+  color: var(--text-light); text-align: center; text-transform: uppercase;
+  letter-spacing: 0.06em; margin-bottom: 5px;
+}
+.tooth-row { display: flex; gap: 4px; justify-content: center; margin-bottom: 4px; }
+.tooth-cell {
+  width: 26px; height: 30px; border-radius: 7px;
+  border: 1.5px solid var(--border); background: var(--border-soft);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono',monospace; font-size: 8px; font-weight: 700;
+  color: var(--text-light); cursor: pointer; transition: all 0.15s;
+}
+.tooth-cell.ok      { background: var(--primary-pale); border-color: var(--primary-mid); color: var(--primary); }
+.tooth-cell.warning { background: #fefce8; border-color: #fcd34d; color: #92400e; }
+.tooth-cell.danger  { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+.tooth-cell.selected { box-shadow: 0 0 0 2px var(--primary); transform: scale(1.1); }
+.tm-gap { height: 6px; }
+
+.tm-legend { display: flex; gap: 14px; margin-top: 12px; justify-content: center; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; color: var(--text-light); }
+.legend-dot  { width: 8px; height: 8px; border-radius: 50%; }
+.legend-dot.ok      { background: var(--primary-light); }
+.legend-dot.warning { background: var(--accent); }
+.legend-dot.danger  { background: var(--danger); }
+
+/* ── AI RECOMMENDATION ── */
+.ai-rec-card {
+  background: linear-gradient(135deg, #fef9ec, #fffbf0);
+  border: 2px solid #fde68a; border-radius: 18px; padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.ai-rec-title { font-size: 12px; font-weight: 800; color: #92400e; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+.ai-rec-text  { font-size: 12px; color: #b45309; line-height: 1.6; font-weight: 600; }
+
+/* ── CTA BAR ── */
+.cta-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 14px 20px 24px;
+  background: linear-gradient(to top, var(--bg) 68%, transparent);
+  z-index: 30; display: flex; gap: 10px;
+}
+.btn-primary {
+  flex: 2; padding: 18px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none; border-radius: 16px; color: #fff;
+  font-size: 15px; font-weight: 800; font-family: 'Plus Jakarta Sans',sans-serif;
+  cursor: pointer; box-shadow: 0 8px 24px rgba(15,110,86,0.28);
+  transition: transform 0.15s;
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-secondary {
+  flex: 1; padding: 18px;
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 16px; color: var(--text-dark);
+  font-size: 15px; font-weight: 800; font-family: 'Plus Jakarta Sans',sans-serif;
+  cursor: pointer;
+}
+
+.bottom-pad { height: 95px; flex-shrink: 0; }
+
+@media (max-width: 480px) {
+  body { padding: 20px 10px; }
+  .phone { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div style="font-size:16px;">📶 🔋</div>
+      </div>
+
+      <!-- Top Nav -->
+      <div class="top-nav" onclick="goto('main_page.html')">
+        <button class="back-btn">←</button>
+        <div class="page-title">AI X-Ray Analysis</div>
+        <div class="live-badge">
+          <div class="live-dot"></div>
+          <div class="live-label">LIVE</div>
+        </div>
+      </div>
+
+      <!-- ══ X-RAY VIEWPORT ══ -->
+      <div class="xray-viewport" style="margin:14px 16px 0;flex-shrink:0;">
+
+        <!-- Corner brackets -->
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+
+        <!-- Scan line -->
+        <div class="scan-line"></div>
+
+        <!-- Shade badge -->
+        <div class="shade-badge">
+          <div class="shade-lbl">Scan</div>
+          <div class="shade-val">28T</div>
+        </div>
+
+        <!-- Teeth SVG -->
+        <div class="xray-img-wrap">
+          <svg class="teeth-svg" viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="tg1" cx="50%" cy="30%" r="70%">
+                <stop offset="0%"   stop-color="#c8e8de"/>
+                <stop offset="100%" stop-color="#3a7a65"/>
+              </radialGradient>
+              <radialGradient id="tg2" cx="50%" cy="30%" r="70%">
+                <stop offset="0%"   stop-color="#a8d8c8"/>
+                <stop offset="100%" stop-color="#2d6655"/>
+              </radialGradient>
+              <radialGradient id="tgd" cx="50%" cy="30%" r="70%">
+                <stop offset="0%"   stop-color="#7ab8a2"/>
+                <stop offset="100%" stop-color="#1f5040"/>
+              </radialGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="2" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Jaw structure -->
+            <ellipse cx="170" cy="105" rx="155" ry="75" fill="none" stroke="#1d9e75" stroke-width="1" opacity="0.25"/>
+            <!-- Jaw bone fills -->
+            <path d="M 20 70 Q 170 30 320 70 L 320 95 Q 170 60 20 95 Z" fill="#0a2a20" stroke="#1d5e44" stroke-width="0.8" opacity="0.9"/>
+            <path d="M 25 115 Q 170 155 315 115 L 315 140 Q 170 175 25 140 Z" fill="#0a2a20" stroke="#1d5e44" stroke-width="0.8" opacity="0.9"/>
+
+            <!-- UPPER TEETH -->
+            <rect x="28"  y="60" width="28" height="38" rx="5" fill="url(#tgd)" stroke="#4a9e84" stroke-width="1" filter="url(#glow)"/>
+            <ellipse cx="42" cy="72" rx="5" ry="4" fill="#1a4535" opacity="0.8"/>
+
+            <rect x="60"  y="56" width="24" height="40" rx="5" fill="url(#tg2)" stroke="#4a9e84" stroke-width="1" filter="url(#glow)"/>
+            <rect x="88"  y="52" width="22" height="42" rx="5" fill="url(#tg1)" stroke="#5ab898" stroke-width="1" filter="url(#glow)"/>
+            <path d="M112 50 Q118 46 126 50 L128 90 Q120 93 112 90 Z" fill="url(#tg1)" stroke="#5ab898" stroke-width="1" filter="url(#glow)"/>
+            <rect x="130" y="48" width="20" height="44" rx="4" fill="url(#tg1)" stroke="#6ac8a8" stroke-width="1.2" filter="url(#glow)"/>
+            <rect x="153" y="46" width="18" height="46" rx="4" fill="url(#tg1)" stroke="#6ac8a8" stroke-width="1.5" filter="url(#glow)"/>
+            <rect x="174" y="46" width="18" height="46" rx="4" fill="url(#tg1)" stroke="#6ac8a8" stroke-width="1.5" filter="url(#glow)"/>
+            <rect x="196" y="48" width="20" height="44" rx="4" fill="url(#tg1)" stroke="#6ac8a8" stroke-width="1.2" filter="url(#glow)"/>
+            <path d="M219 50 Q225 46 231 50 L230 90 Q222 93 218 90 Z" fill="url(#tg1)" stroke="#5ab898" stroke-width="1" filter="url(#glow)"/>
+            <rect x="233" y="52" width="22" height="42" rx="5" fill="url(#tg1)" stroke="#5ab898" stroke-width="1" filter="url(#glow)"/>
+            <rect x="259" y="56" width="24" height="40" rx="5" fill="url(#tg2)" stroke="#4a9e84" stroke-width="1" filter="url(#glow)"/>
+            <!-- Upper right molar — fracture indicator -->
+            <rect x="287" y="60" width="28" height="38" rx="5" fill="url(#tgd)" stroke="#4a9e84" stroke-width="1" filter="url(#glow)"/>
+            <line x1="297" y1="62" x2="304" y2="86" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="2,2" opacity="0.9"/>
+
+            <!-- LOWER TEETH -->
+            <rect x="28"  y="108" width="28" height="36" rx="5" fill="url(#tgd)" stroke="#4a9e84" stroke-width="1" filter="url(#glow)"/>
+            <rect x="60"  y="110" width="24" height="34" rx="5" fill="url(#tg2)" stroke="#4a9e84" stroke-width="1" filter="url(#glow)"/>
+            <rect x="88"  y="112" width="22" height="32" rx="5" fill="url(#tg1)" stroke="#5ab898" stroke-width="1" filter="url(#glow)"/>
+            <path d="M112 116 L114 112 Q120 108 126 112 L128 146 Q120 150 112 146 Z" fill="url(#tg1)" stroke="#5ab898" stroke-width="1" filter="url(#glow)"/>
+            <!-- Lower incisor — tartar highlighted amber -->
+            <rect x="130" y="114" width="20" height="38" rx="4" fill="url(#tg2)" stroke="#f59e0b" stroke-width="1.5" filter="url(#glow)"/>
+            <rect x="130" y="148" width="20" height="5"  rx="2" fill="#f59e0b" opacity="0.5"/>
+            <rect x="153" y="114" width="18" height="38" rx="4" fill="url(#tg1)" stroke="#6ac8a8" stroke-width="1.5" filter="url(#glow)"/>
+            <rect x="174" y="114" width="18" height="38" rx="4" fill="url(#tg1)" stroke="#6ac8a8" stroke-width="1.5" filter="url(#glow)"/>
+            <rect x="196" y="114" width="20" height="38" rx="4" fill="url(#tg1)" stroke="#6ac8a8" stroke-width="1.2" filter="url(#glow)"/>
+            <path d="M219 116 L218 112 Q224 108 230 112 L232 146 Q224 150 218 146 Z" fill="url(#tg1)" stroke="#5ab898" stroke-width="1" filter="url(#glow)"/>
+            <rect x="233" y="112" width="22" height="32" rx="5" fill="url(#tg1)" stroke="#5ab898" stroke-width="1" filter="url(#glow)"/>
+            <rect x="259" y="110" width="24" height="34" rx="5" fill="url(#tg2)" stroke="#4a9e84" stroke-width="1" filter="url(#glow)"/>
+            <rect x="287" y="108" width="28" height="36" rx="5" fill="url(#tgd)" stroke="#4a9e84" stroke-width="1" filter="url(#glow)"/>
+
+            <!-- Measurement line -->
+            <line x1="40" y1="162" x2="300" y2="162" stroke="#1d9e75" stroke-width="0.5" stroke-dasharray="4,4" opacity="0.35"/>
+            <text x="165" y="172" font-family="JetBrains Mono" font-size="8" fill="#1d9e75" text-anchor="middle" opacity="0.55">FULL ARCH · 28 TEETH</text>
+          </svg>
+
+          <!-- AI detection pins -->
+          <div class="pin pin-danger"  style="top:26%;left:12%;">
+            <div class="pin-ring"><div class="pin-dot"></div></div>
+            <div class="pin-label danger">CAVITY</div>
+          </div>
+          <div class="pin pin-danger"  style="top:24%;right:9%;">
+            <div class="pin-ring"><div class="pin-dot"></div></div>
+            <div class="pin-label danger">FRACTURE</div>
+          </div>
+          <div class="pin pin-warning" style="bottom:24%;left:36%;" style="animation-delay:0.5s;">
+            <div class="pin-ring"><div class="pin-dot"></div></div>
+            <div class="pin-label warning">TARTAR</div>
+          </div>
+          <div class="pin pin-ok" style="bottom:28%;right:24%;" style="animation-delay:1s;">
+            <div class="pin-ring"><div class="pin-dot"></div></div>
+            <div class="pin-label ok">HEALTHY</div>
+          </div>
+        </div>
+
+        <!-- Analysis bar -->
+        <div class="analysis-bar">
+          <div class="analysis-lbl">AI ANALYSIS</div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+          <div class="analysis-pct" id="pctEl">—%</div>
+        </div>
+      </div>
+
+      <!-- ══ SCROLLABLE BODY ══ -->
+      <div class="screen-content">
+        <div class="body-pad">
+
+          <!-- Stats -->
+          <div class="sect-lbl">Scan Results</div>
+          <div class="stats-row">
+            <div class="stat-tile">
+              <div class="stat-val green">26</div>
+              <div class="stat-lbl">Healthy</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-val amber">1</div>
+              <div class="stat-lbl">Warning</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-val red">2</div>
+              <div class="stat-lbl">Critical</div>
+            </div>
+          </div>
+
+          <!-- AI Confidence -->
+          <div class="sect-lbl">AI Confidence</div>
+          <div class="confidence-card">
+            <div class="conf-row">
+              <div class="conf-label">🦷 Cavity Detection</div>
+              <div class="conf-pct">94%</div>
+            </div>
+            <div class="conf-track"><div class="conf-fill" style="width:94%;"></div></div>
+            <div class="conf-row">
+              <div class="conf-label">💥 Fracture Analysis</div>
+              <div class="conf-pct">88%</div>
+            </div>
+            <div class="conf-track"><div class="conf-fill amber" style="width:88%;"></div></div>
+            <div class="conf-row">
+              <div class="conf-label">🦠 Tartar Detection</div>
+              <div class="conf-pct">91%</div>
+            </div>
+            <div class="conf-track" style="margin-bottom:0;"><div class="conf-fill" style="width:91%;"></div></div>
+          </div>
+
+          <!-- Findings -->
+          <div class="sect-lbl">AI Findings</div>
+
+          <div class="finding-card danger">
+            <div class="finding-icon danger">🦷</div>
+            <div style="flex:1;min-width:0;">
+              <div class="finding-title">Cavity Detected</div>
+              <div class="finding-desc">Early-stage carious lesion on occlusal surface. Immediate attention recommended.</div>
+              <div class="finding-badge badge-danger">● CRITICAL · TREATMENT NEEDED</div>
+            </div>
+            <div class="tooth-ref"><div class="tooth-ref-num">Tooth #3</div><div class="tooth-ref-side">Upper Left</div></div>
+          </div>
+
+          <div class="finding-card danger" style="animation-delay:0.1s;">
+            <div class="finding-icon danger">💥</div>
+            <div style="flex:1;min-width:0;">
+              <div class="finding-title">Hairline Fracture</div>
+              <div class="finding-desc">Micro-fracture on buccal surface. Risk of propagation under pressure.</div>
+              <div class="finding-badge badge-danger">● CRITICAL · URGENT REVIEW</div>
+            </div>
+            <div class="tooth-ref"><div class="tooth-ref-num">Tooth #14</div><div class="tooth-ref-side">Upper Right</div></div>
+          </div>
+
+          <div class="finding-card warning">
+            <div class="finding-icon warning">🦠</div>
+            <div style="flex:1;min-width:0;">
+              <div class="finding-title">Tartar Build-up</div>
+              <div class="finding-desc">Subgingival calculus on lower anterior teeth. Scaling recommended.</div>
+              <div class="finding-badge badge-warning">⚠ MODERATE · SCHEDULE CLEANING</div>
+            </div>
+            <div class="tooth-ref"><div class="tooth-ref-num">Teeth #23–25</div><div class="tooth-ref-side">Lower Left</div></div>
+          </div>
+
+          <div class="finding-card ok">
+            <div class="finding-icon ok">✅</div>
+            <div style="flex:1;min-width:0;">
+              <div class="finding-title">26 Remaining Teeth</div>
+              <div class="finding-desc">No significant pathology detected. Bone density and alignment within normal range.</div>
+              <div class="finding-badge badge-ok">✓ HEALTHY · ROUTINE CHECKUP</div>
+            </div>
+          </div>
+
+          <!-- Tooth Map -->
+          <div class="sect-lbl">Tooth Map</div>
+          <div class="tooth-map-card">
+            <div class="tm-title">Full Arch — 28 Teeth</div>
+            <div class="tm-jaw-label">Upper Jaw</div>
+            <div class="tooth-row">
+              <div class="tooth-cell danger"   onclick="selectTooth(this)">3</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">4</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">5</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">6</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">7</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">8</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">9</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">10</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">11</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">12</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">13</div>
+              <div class="tooth-cell danger selected" onclick="selectTooth(this)">14</div>
+            </div>
+            <div class="tm-gap"></div>
+            <div class="tooth-row">
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">19</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">20</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">21</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">22</div>
+              <div class="tooth-cell warning"   onclick="selectTooth(this)">23</div>
+              <div class="tooth-cell warning"   onclick="selectTooth(this)">24</div>
+              <div class="tooth-cell warning"   onclick="selectTooth(this)">25</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">26</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">27</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">28</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">29</div>
+              <div class="tooth-cell ok"        onclick="selectTooth(this)">30</div>
+            </div>
+            <div class="tm-jaw-label" style="margin-top:6px;">Lower Jaw</div>
+
+            <div class="tm-legend">
+              <div class="legend-item"><div class="legend-dot ok"></div>Healthy</div>
+              <div class="legend-item"><div class="legend-dot warning"></div>Tartar</div>
+              <div class="legend-item"><div class="legend-dot danger"></div>Critical</div>
+            </div>
+          </div>
+
+          <!-- AI Recommendation -->
+          <div class="sect-lbl">Recommendation</div>
+          <div class="ai-rec-card">
+            <div class="ai-rec-title">⚕️ AI Recommendation</div>
+            <div class="ai-rec-text">Schedule an appointment with a dentist <strong>within 7 days</strong> for the cavity and fracture. A professional cleaning for tartar removal is advised within 2–4 weeks.</div>
+          </div>
+
+          <div class="bottom-pad"></div>
+        </div>
+      </div>
+
+      <!-- CTA Bar -->
+      <div class="cta-bar">
+        <button class="btn-secondary">💾 Save Report</button>
+        <button class="btn-primary" onclick="goto('XRAYScan_BookAppt.html')">📅 Book Appointment →</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+
+
+  function goto(page){
+    location.href = "./" + page;
+  }
+/* Animated % counter synced to scan-line loop */
+(function() {
+  const el = document.getElementById('pctEl');
+  const CYCLE = 2600;
+  function frame(now) {
+    const p = Math.min(100, Math.round(((now % CYCLE) / CYCLE) * 100));
+    el.textContent = p + '%';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* Tooth map tapping */
+document.querySelectorAll('.tooth-cell').forEach(cell => {
+  cell.addEventListener('click', function() {
+    document.querySelectorAll('.tooth-cell').forEach(c => c.classList.remove('selected'));
+    this.classList.add('selected');
+  });
+});
+
+function selectTooth(el) {
+  document.querySelectorAll('.tooth-cell').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+</script>
+</body>
+</html>

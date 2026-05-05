@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quick Registration | DentalCare</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --secondary: #ef4444;
+  --accent: #f59e0b;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+  --shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container { max-width: 420px; width: 100%; }
+
+.phone {
+  width: 100%; max-width: 390px; height: 844px;
+  background: #1a1a1a; border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+  margin: 0 auto; position: relative;
+}
+.phone::before {
+  content: '';
+  position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 150px; height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px; z-index: 100;
+}
+
+.screen {
+  width: 100%; height: 100%;
+  background: #fff; border-radius: 35px;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 44px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.status-time { font-family: 'Sora',sans-serif; font-size: 15px; font-weight: 700; color: #fff; }
+.status-icons { display: flex; gap: 6px; font-size: 16px; color: #fff; }
+
+/* ── HERO HEADER ── */
+.reg-hero {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  padding: 0 24px 28px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.reg-hero::before {
+  content: '';
+  position: absolute; top: -80px; right: -60px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+}
+.reg-hero::after {
+  content: '';
+  position: absolute; bottom: -50px; left: -40px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+
+.hero-top-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 0 18px;
+  position: relative; z-index: 1;
+}
+.back-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; cursor: pointer; border: none; color: #fff;
+  flex-shrink: 0;
+}
+
+.hero-icon {
+  width: 56px; height: 56px; border-radius: 18px;
+  background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; margin-bottom: 14px;
+  position: relative; z-index: 1;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+.hero-title {
+  font-family: 'Sora',sans-serif;
+  font-size: 26px; font-weight: 800; color: #fff;
+  margin-bottom: 6px; position: relative; z-index: 1; line-height: 1.2;
+}
+.hero-sub {
+  font-size: 13px; color: rgba(255,255,255,0.82);
+  font-weight: 600; line-height: 1.55;
+  position: relative; z-index: 1;
+}
+
+/* ── FORM SCROLL AREA ── */
+.screen-content {
+  flex: 1; overflow-y: auto; background: var(--bg-light);
+}
+.screen-content::-webkit-scrollbar { width: 3px; }
+.screen-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+
+.form-body { padding: 24px 20px 110px; }
+
+/* ── FORM ELEMENTS ── */
+.form-group { margin-bottom: 16px; }
+
+.form-label {
+  display: block; font-size: 12px; font-weight: 800;
+  color: var(--text-dark); margin-bottom: 7px;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+
+.input-wrap { position: relative; }
+.input-icon {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%); font-size: 17px; pointer-events: none;
+}
+
+.form-input {
+  width: 100%; padding: 15px 16px;
+  border: 2px solid var(--border); border-radius: 14px;
+  font-size: 15px; font-family: 'Plus Jakarta Sans',sans-serif;
+  font-weight: 600; color: var(--text-dark);
+  background: #fff; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+}
+.form-input.icon-pad { padding-left: 44px; }
+.form-input:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 4px rgba(29,158,117,0.1);
+}
+.form-input::placeholder { color: #b0bec5; font-weight: 500; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Phone flag row */
+.phone-row { display: flex; gap: 10px; }
+.flag-select {
+  display: flex; align-items: center; gap: 7px;
+  padding: 15px 12px;
+  background: #fff; border: 2px solid var(--border); border-radius: 14px;
+  cursor: pointer; flex-shrink: 0; white-space: nowrap;
+}
+.flag-select span { font-size: 13px; font-weight: 800; color: var(--text-dark); }
+.flag-select .caret { font-size: 10px; color: var(--text-light); }
+
+/* Gender grid */
+.gender-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+.gender-card {
+  background: #fff; border: 2px solid var(--border);
+  border-radius: 14px; padding: 14px 6px;
+  text-align: center; cursor: pointer; transition: all 0.18s;
+}
+.gender-card.selected { border-color: var(--primary); background: #f0fdf8; }
+.gender-emoji { font-size: 22px; margin-bottom: 5px; }
+.gender-label { font-size: 11px; font-weight: 800; color: var(--text-dark); }
+
+/* Password strength */
+.pw-strength-bar {
+  height: 4px; border-radius: 2px; background: var(--border);
+  margin-top: 8px; overflow: hidden;
+}
+.pw-strength-fill {
+  height: 100%; border-radius: 2px; width: 0%;
+  transition: width 0.3s, background 0.3s;
+}
+.pw-strength-fill.weak   { width: 33%; background: var(--secondary); }
+.pw-strength-fill.medium { width: 66%; background: var(--accent); }
+.pw-strength-fill.strong { width: 100%; background: var(--primary); }
+.pw-label {
+  font-size: 11px; font-weight: 700; margin-top: 5px; color: var(--text-light);
+}
+.pw-label.weak   { color: var(--secondary); }
+.pw-label.medium { color: var(--accent); }
+.pw-label.strong { color: var(--primary); }
+
+.show-pw {
+  position: absolute; right: 14px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px; font-weight: 800; color: var(--primary);
+  cursor: pointer;
+}
+
+/* Divider */
+.divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 16px; }
+.divider-line { flex: 1; height: 1px; background: var(--border); }
+.divider-label { font-size: 12px; font-weight: 700; color: var(--text-light); }
+
+/* Social buttons */
+.social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.social-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px; border: 2px solid var(--border); border-radius: 14px;
+  background: #fff; font-size: 13px; font-weight: 800; color: var(--text-dark);
+  cursor: pointer; font-family: 'Plus Jakarta Sans',sans-serif;
+  transition: border-color 0.2s;
+}
+.social-btn:hover { border-color: #94a3b8; }
+
+/* Terms */
+.terms-row {
+  text-align: center; font-size: 12px; color: var(--text-light);
+  font-weight: 600; line-height: 1.65; margin-top: 18px;
+}
+.terms-row a { color: var(--primary); font-weight: 800; text-decoration: none; cursor: pointer; }
+
+/* signin link */
+.signin-row {
+  text-align: center; font-size: 13px; color: var(--text-light);
+  font-weight: 600; margin-top: 14px;
+}
+.signin-row a { color: var(--primary); font-weight: 800; cursor: pointer; }
+
+/* ── STICKY CTA ── */
+.cta-bar {
+  position: absolute; bottom: 0; left: 12px; right: 12px;
+  padding: 16px 20px 24px;
+  background: linear-gradient(to top, #fff 70%, transparent);
+  border-radius: 0 0 35px 35px;
+  z-index: 30;
+}
+.btn-primary {
+  width: 100%; padding: 18px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none; border-radius: 16px;
+  color: #fff; font-size: 16px; font-weight: 800;
+  font-family: 'Plus Jakarta Sans',sans-serif;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(15,110,86,0.3);
+  transition: transform 0.15s;
+}
+.btn-primary:active { transform: scale(0.98); }
+
+/* section label */
+.sect-label {
+  font-size: 11px; font-weight: 800; color: var(--text-light);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin: 20px 0 10px;
+}
+
+@media (max-width: 480px) {
+  body { padding: 20px 10px; }
+  .phone { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+
+      <!-- Status Bar -->
+      <div class="status-bar" style="background: linear-gradient(135deg, var(--primary), var(--primary-light));">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <!-- Hero Header -->
+      <div class="reg-hero">
+        <div class="hero-top-row">
+          <button class="back-btn">←</button>
+        </div>
+        <div class="hero-icon">🦷</div>
+        <div class="hero-title">Create your account</div>
+        <div class="hero-sub">Quick registration — takes less than 2 minutes. Start your smile journey today.</div>
+      </div>
+
+      <!-- Scrollable Form -->
+      <div class="screen-content">
+        <div class="form-body">
+
+          <!-- Name row -->
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">First Name</label>
+              <div class="input-wrap">
+                <span class="input-icon">👤</span>
+                <input class="form-input icon-pad" type="text" placeholder="Jamal">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Last Name</label>
+              <input class="form-input" type="text" placeholder="Hashmi">
+            </div>
+          </div>
+
+          <div style="height:16px"></div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <div class="input-wrap">
+              <span class="input-icon">✉️</span>
+              <input class="form-input icon-pad" type="email" placeholder="you@email.com">
+            </div>
+          </div>
+
+          <!-- Phone -->
+          <div class="form-group">
+            <label class="form-label">Mobile Number</label>
+            <div class="phone-row">
+              <div class="flag-select">
+                <span style="font-size:18px;">🇦🇪</span>
+                <span>+971</span>
+                <span class="caret">▾</span>
+              </div>
+              <input class="form-input" type="tel" placeholder="50 123 4567" style="flex:1;">
+            </div>
+          </div>
+
+          <!-- Date of Birth + Emirates ID -->
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Date of Birth</label>
+              <input class="form-input" type="text" placeholder="DD / MM / YYYY">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Emirates ID</label>
+              <input class="form-input" type="text" placeholder="784-XXXX">
+            </div>
+          </div>
+
+          <div style="height:4px"></div>
+
+          <!-- Gender -->
+          <div class="sect-label" style="margin-top:18px;">Gender</div>
+          <div class="gender-grid">
+            <div class="gender-card selected" onclick="selectGender(this)">
+              <div class="gender-emoji">👨</div>
+              <div class="gender-label">Male</div>
+            </div>
+            <div class="gender-card" onclick="selectGender(this)">
+              <div class="gender-emoji">👩</div>
+              <div class="gender-label">Female</div>
+            </div>
+            <div class="gender-card" onclick="selectGender(this)">
+              <div class="gender-emoji">🙂</div>
+              <div class="gender-label">Prefer not to say</div>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔑</span>
+              <input class="form-input icon-pad" type="password" id="pwField" placeholder="Min. 8 characters" oninput="checkStrength(this.value)">
+              <span class="show-pw" onclick="togglePw()">Show</span>
+            </div>
+            <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwFill"></div></div>
+            <div class="pw-label" id="pwLabel"></div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔐</span>
+              <input class="form-input icon-pad" type="password" placeholder="Re-enter password">
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="divider">
+            <div class="divider-line"></div>
+            <div class="divider-label">or sign up with</div>
+            <div class="divider-line"></div>
+          </div>
+
+          <!-- Social -->
+          <div class="social-row">
+            <button class="social-btn"><span style="font-size:18px;">🍎</span> Apple ID</button>
+            <button class="social-btn"><span style="font-size:18px;">🔵</span> Google</button>
+          </div>
+
+          <!-- Terms -->
+          <div class="terms-row">
+            By registering you agree to our <a>Terms of Service</a> and <a>Privacy Policy</a>. We comply with UAE PDPL & DHA data regulations.
+          </div>
+
+          <!-- Sign in link -->
+          <div class="signin-row">
+            Already have an account? <a>Sign in →</a>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-bar">
+        <button class="btn-primary" onclick="goto('Account_Created.html')">Create Account →</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function selectGender(el) {
+  document.querySelectorAll('.gender-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function checkStrength(val) {
+  const fill = document.getElementById('pwFill');
+  const label = document.getElementById('pwLabel');
+  if (!val) { fill.className = 'pw-strength-fill'; fill.style.width = '0'; label.textContent = ''; label.className = 'pw-label'; return; }
+  const strong = val.length >= 10 && /[A-Z]/.test(val) && /[0-9]/.test(val) && /[^A-Za-z0-9]/.test(val);
+  const medium = val.length >= 6;
+  if (strong) {
+    fill.className = 'pw-strength-fill strong';
+    label.className = 'pw-label strong';
+    label.textContent = '✓ Strong password';
+  } else if (medium) {
+    fill.className = 'pw-strength-fill medium';
+    label.className = 'pw-label medium';
+    label.textContent = '⚡ Medium — try adding symbols & uppercase';
+  } else {
+    fill.className = 'pw-strength-fill weak';
+    label.className = 'pw-label weak';
+    label.textContent = '⚠ Weak — use at least 6 characters';
+  }
+}
+
+function togglePw() {
+  const f = document.getElementById('pwField');
+  const btn = f.nextElementSibling;
+  if (f.type === 'password') { f.type = 'text'; btn.textContent = 'Hide'; }
+  else { f.type = 'password'; btn.textContent = 'Show'; }
+}
+
+
+
+
+  function goto(page){
+    location.href = "./" + page;
+  }
+</script>
+</body>
+</html>

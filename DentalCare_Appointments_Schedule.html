@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Patient App - Appointments & Schedule</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --secondary: #ef4444;
+  --accent: #f59e0b;
+  --blue: #3b82f6;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container {
+  max-width: 420px;
+  width: 100%;
+}
+
+/* Phone Frame */
+.phone {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  background: #1a1a1a;
+  border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+  margin: 0 auto;
+  position: relative;
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px;
+  z-index: 100;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 35px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 44px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  position: relative;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.status-time {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.status-icons {
+  display: flex;
+  gap: 6px;
+  font-size: 16px;
+}
+
+/* Screens Wrapper */
+.screens-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.screen-view.active {
+  display: flex;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.screen-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.screen-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+/* Top Navigation */
+.top-nav {
+  padding: 16px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+}
+
+.page-title {
+  flex: 1;
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+/* Tab Navigation */
+.tab-nav {
+  display: flex;
+  padding: 12px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px 16px;
+  background: transparent;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* Calendar Mini View */
+.calendar-mini {
+  background: #fff;
+  padding: 20px;
+  border-bottom: 8px solid var(--bg-light);
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.month-year {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.calendar-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-light);
+  text-transform: uppercase;
+  padding: 8px 0;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+  position: relative;
+}
+
+.calendar-day.other-month {
+  color: #cbd5e1;
+}
+
+.calendar-day.today {
+  background: var(--bg-light);
+  border: 2px solid var(--primary);
+  color: var(--primary);
+}
+
+.calendar-day.has-appointment {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: #fff;
+  font-weight: 800;
+}
+
+.calendar-day.has-appointment::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+/* Appointment Cards */
+.appointments-list {
+  padding: 0 20px 100px;
+}
+
+.section-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin: 24px 0 14px;
+}
+
+.appointment-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.appointment-card:active {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.appointment-card.upcoming {
+  border-left: 6px solid var(--primary);
+}
+
+.appointment-card.today {
+  border-left: 6px solid var(--accent);
+  background: linear-gradient(to right, #fef3c7 0%, #fff 20%);
+}
+
+.appointment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.appointment-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-badge.confirmed {
+  background: #dcfce7;
+  color: var(--primary);
+}
+
+.status-badge.pending {
+  background: #fef3c7;
+  color: var(--accent);
+}
+
+.status-badge.completed {
+  background: #dbeafe;
+  color: var(--blue);
+}
+
+.status-badge.cancelled {
+  background: #fee2e2;
+  color: var(--secondary);
+}
+
+.appointment-time {
+  font-family: 'Sora', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+}
+
+.doctor-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--bg-light);
+}
+
+.doctor-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.doctor-details h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.doctor-specialty {
+  font-size: 13px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.appointment-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-dark);
+}
+
+.detail-icon {
+  font-size: 16px;
+}
+
+.appointment-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-action {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+
+.btn-primary-action {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: #fff;
+}
+
+.btn-secondary-action {
+  background: var(--bg-light);
+  color: var(--text-dark);
+  border: 2px solid var(--border);
+}
+
+.btn-danger-action {
+  background: #fee2e2;
+  color: var(--secondary);
+  border: 2px solid var(--secondary);
+}
+
+/* Quick Actions */
+.quick-actions {
+  padding: 20px;
+  background: var(--bg-light);
+}
+
+.quick-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.quick-action-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quick-action-card:active {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.quick-action-icon {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.quick-action-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+/* Appointment Detail View */
+.detail-view {
+  padding: 24px 20px 100px;
+}
+
+.detail-header {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 24px;
+  padding: 24px;
+  color: #fff;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.detail-booking-id {
+  font-size: 13px;
+  opacity: 0.9;
+  font-weight: 700;
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+}
+
+.detail-time-large {
+  font-family: 'Sora', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.detail-date-large {
+  font-size: 16px;
+  opacity: 0.95;
+  font-weight: 700;
+}
+
+.info-section {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.info-section-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bg-light);
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-size: 14px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.info-value {
+  font-size: 14px;
+  color: var(--text-dark);
+  font-weight: 800;
+  text-align: right;
+}
+
+/* Reschedule Modal */
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(26, 39, 68, 0.8);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 24px;
+  padding: 24px;
+  width: 100%;
+  max-width: 340px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.time-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.time-slot {
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.time-slot.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.time-slot.unavailable {
+  background: var(--bg-light);
+  color: var(--text-light);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-modal {
+  flex: 1;
+  padding: 16px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-modal-cancel {
+  background: var(--bg-light);
+  color: var(--text-dark);
+}
+
+.btn-modal-confirm {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: #fff;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-icon {
+  font-size: 80px;
+  margin-bottom: 20px;
+  opacity: 0.3;
+}
+
+.empty-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+}
+
+.empty-subtitle {
+  font-size: 15px;
+  color: var(--text-light);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+/* Floating Action Button */
+.fab {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: #fff;
+  box-shadow: 0 12px 40px rgba(15, 110, 86, 0.4);
+  cursor: pointer;
+  z-index: 30;
+  border: none;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 20px 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <div class="screens-wrapper">
+        
+        <!-- ==================== SCREEN 1: APPOINTMENTS HOME ==================== -->
+        <div class="screen-view active" id="appointments-home">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <div class="page-title">My Appointments</div>
+            <button class="back-btn" style="background: transparent; font-size: 24px;">📅</button>
+          </div>
+
+          <div class="tab-nav">
+            <button class="tab-btn active">Upcoming</button>
+            <button class="tab-btn" onclick="navigateTo('past-appointments')">Past</button>
+            <button class="tab-btn" onclick="navigateTo('calendar-view')">Calendar</button>
+          </div>
+
+          <div class="screen-content">
+            <div class="calendar-mini">
+              <div class="calendar-header">
+                <div class="month-year">December 2024</div>
+                <div class="calendar-nav">
+                  <button class="nav-arrow">←</button>
+                  <button class="nav-arrow">→</button>
+                </div>
+              </div>
+
+              <div class="weekdays">
+                <div class="weekday">S</div>
+                <div class="weekday">M</div>
+                <div class="weekday">T</div>
+                <div class="weekday">W</div>
+                <div class="weekday">T</div>
+                <div class="weekday">F</div>
+                <div class="weekday">S</div>
+              </div>
+
+              <div class="calendar-grid">
+                <div class="calendar-day other-month">28</div>
+                <div class="calendar-day other-month">29</div>
+                <div class="calendar-day other-month">30</div>
+                <div class="calendar-day other-month">31</div>
+                <div class="calendar-day">1</div>
+                <div class="calendar-day">2</div>
+                <div class="calendar-day">3</div>
+                <div class="calendar-day">4</div>
+                <div class="calendar-day">5</div>
+                <div class="calendar-day">6</div>
+                <div class="calendar-day">7</div>
+                <div class="calendar-day">8</div>
+                <div class="calendar-day">9</div>
+                <div class="calendar-day">10</div>
+                <div class="calendar-day">11</div>
+                <div class="calendar-day">12</div>
+                <div class="calendar-day">13</div>
+                <div class="calendar-day">14</div>
+                <div class="calendar-day has-appointment">15</div>
+                <div class="calendar-day">16</div>
+                <div class="calendar-day">17</div>
+                <div class="calendar-day">18</div>
+                <div class="calendar-day">19</div>
+                <div class="calendar-day">20</div>
+                <div class="calendar-day">21</div>
+                <div class="calendar-day">22</div>
+                <div class="calendar-day">23</div>
+                <div class="calendar-day">24</div>
+                <div class="calendar-day">25</div>
+                <div class="calendar-day">26</div>
+                <div class="calendar-day">27</div>
+                <div class="calendar-day today">28</div>
+                <div class="calendar-day has-appointment">29</div>
+                <div class="calendar-day">30</div>
+                <div class="calendar-day">31</div>
+              </div>
+            </div>
+
+            <div class="appointments-list">
+              <div class="section-title">Today's Appointment</div>
+
+              <div class="appointment-card today" onclick="navigateTo('appointment-detail')">
+                <div class="appointment-header">
+                  <div class="appointment-date">
+                    📅 Today, Dec 28
+                  </div>
+                  <div class="status-badge confirmed">Confirmed</div>
+                </div>
+
+                <div class="appointment-time">11:00 AM</div>
+
+                <div class="doctor-info">
+                  <div class="doctor-avatar">👨‍⚕️</div>
+                  <div class="doctor-details">
+                    <h3>Dr. Jean Moreau</h3>
+                    <div class="doctor-specialty">General Dentist & Endodontist</div>
+                  </div>
+                </div>
+
+                <div class="appointment-details">
+                  <div class="detail-item">
+                    <span class="detail-icon">⏱️</span>
+                    <span>45 minutes</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">🏥</span>
+                    <span>Dubai Healthcare City</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">🦷</span>
+                    <span>Teeth Cleaning</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">💰</span>
+                    <span>AED 250</span>
+                  </div>
+                </div>
+
+                <div class="appointment-actions">
+                  <button class="btn-action btn-primary-action">Check-In</button>
+                  <button class="btn-action btn-secondary-action" onclick="event.stopPropagation(); navigateTo('reschedule')">Reschedule</button>
+                </div>
+              </div>
+
+              <div class="section-title">Upcoming (2)</div>
+
+              <div class="appointment-card upcoming" onclick="navigateTo('appointment-detail')">
+                <div class="appointment-header">
+                  <div class="appointment-date">
+                    📅 Tomorrow, Dec 29
+                  </div>
+                  <div class="status-badge confirmed">Confirmed</div>
+                </div>
+
+                <div class="appointment-time">2:00 PM</div>
+
+                <div class="doctor-info">
+                  <div class="doctor-avatar" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">👩‍⚕️</div>
+                  <div class="doctor-details">
+                    <h3>Dr. Sarah Ahmed</h3>
+                    <div class="doctor-specialty">Cosmetic & General Dentist</div>
+                  </div>
+                </div>
+
+                <div class="appointment-details">
+                  <div class="detail-item">
+                    <span class="detail-icon">⏱️</span>
+                    <span>30 minutes</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">🏥</span>
+                    <span>JLT Clinic</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">🦷</span>
+                    <span>Follow-up</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">💰</span>
+                    <span>Free</span>
+                  </div>
+                </div>
+
+                <div class="appointment-actions">
+                  <button class="btn-action btn-secondary-action">View Details</button>
+                  <button class="btn-action btn-danger-action" onclick="event.stopPropagation()">Cancel</button>
+                </div>
+              </div>
+
+              <div class="appointment-card upcoming">
+                <div class="appointment-header">
+                  <div class="appointment-date">
+                    📅 Jan 5, 2025
+                  </div>
+                  <div class="status-badge pending">Pending</div>
+                </div>
+
+                <div class="appointment-time">10:30 AM</div>
+
+                <div class="doctor-info">
+                  <div class="doctor-avatar" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">👨‍⚕️</div>
+                  <div class="doctor-details">
+                    <h3>Dr. Ahmed Hassan</h3>
+                    <div class="doctor-specialty">Orthodontist</div>
+                  </div>
+                </div>
+
+                <div class="appointment-details">
+                  <div class="detail-item">
+                    <span class="detail-icon">⏱️</span>
+                    <span>60 minutes</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">🏥</span>
+                    <span>Marina Clinic</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">🦷</span>
+                    <span>Braces Consultation</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">💰</span>
+                    <span>AED 150</span>
+                  </div>
+                </div>
+
+                <div class="appointment-actions">
+                  <button class="btn-action btn-secondary-action">Confirm Booking</button>
+                  <button class="btn-action btn-danger-action" onclick="event.stopPropagation()">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button class="fab" onclick="navigateTo('book-new')">+</button>
+        </div>
+
+        <!-- ==================== SCREEN 2: PAST APPOINTMENTS ==================== -->
+        <div class="screen-view" id="past-appointments">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('appointments-home')">←</button>
+            <div class="page-title">Past Appointments</div>
+            <button class="back-btn" style="background: transparent;">🔍</button>
+          </div>
+
+          <div class="screen-content appointments-list">
+            <div class="section-title">December 2024</div>
+
+            <div class="appointment-card">
+              <div class="appointment-header">
+                <div class="appointment-date">
+                  📅 Dec 15, 2024
+                </div>
+                <div class="status-badge completed">Completed</div>
+              </div>
+
+              <div class="appointment-time">3:00 PM</div>
+
+              <div class="doctor-info">
+                <div class="doctor-avatar">👨‍⚕️</div>
+                <div class="doctor-details">
+                  <h3>Dr. Jean Moreau</h3>
+                  <div class="doctor-specialty">General Dentist</div>
+                </div>
+              </div>
+
+              <div class="appointment-details">
+                <div class="detail-item">
+                  <span class="detail-icon">🦷</span>
+                  <span>Professional Cleaning</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-icon">💰</span>
+                  <span>AED 250</span>
+                </div>
+              </div>
+
+              <div class="appointment-actions">
+                <button class="btn-action btn-secondary-action">View Summary</button>
+                <button class="btn-action btn-primary-action">Book Again</button>
+              </div>
+            </div>
+
+            <div class="appointment-card">
+              <div class="appointment-header">
+                <div class="appointment-date">
+                  📅 Nov 20, 2024
+                </div>
+                <div class="status-badge completed">Completed</div>
+              </div>
+
+              <div class="appointment-time">2:00 PM</div>
+
+              <div class="doctor-info">
+                <div class="doctor-avatar" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">👩‍⚕️</div>
+                <div class="doctor-details">
+                  <h3>Dr. Sarah Ahmed</h3>
+                  <div class="doctor-specialty">Cosmetic Dentist</div>
+                </div>
+              </div>
+
+              <div class="appointment-details">
+                <div class="detail-item">
+                  <span class="detail-icon">🦷</span>
+                  <span>Cavity Filling</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-icon">💰</span>
+                  <span>AED 400</span>
+                </div>
+              </div>
+
+              <div class="appointment-actions">
+                <button class="btn-action btn-secondary-action">View Summary</button>
+                <button class="btn-action btn-primary-action">Book Again</button>
+              </div>
+            </div>
+
+            <div class="section-title">October 2024</div>
+
+            <div class="appointment-card">
+              <div class="appointment-header">
+                <div class="appointment-date">
+                  📅 Oct 12, 2024
+                </div>
+                <div class="status-badge cancelled">Cancelled</div>
+              </div>
+
+              <div class="appointment-time">4:30 PM</div>
+
+              <div class="doctor-info">
+                <div class="doctor-avatar">👨‍⚕️</div>
+                <div class="doctor-details">
+                  <h3>Dr. Jean Moreau</h3>
+                  <div class="doctor-specialty">General Dentist</div>
+                </div>
+              </div>
+
+              <div class="appointment-details">
+                <div class="detail-item">
+                  <span class="detail-icon">🦷</span>
+                  <span>Checkup</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-icon">❌</span>
+                  <span>Cancelled by patient</span>
+                </div>
+              </div>
+
+              <div class="appointment-actions">
+                <button class="btn-action btn-primary-action">Book Again</button>
+              </div>
+            </div>
+
+            <div class="appointment-card">
+              <div class="appointment-header">
+                <div class="appointment-date">
+                  📅 Sep 10, 2024
+                </div>
+                <div class="status-badge completed">Completed</div>
+              </div>
+
+              <div class="appointment-time">11:00 AM</div>
+
+              <div class="doctor-info">
+                <div class="doctor-avatar">👨‍⚕️</div>
+                <div class="doctor-details">
+                  <h3>Dr. Jean Moreau</h3>
+                  <div class="doctor-specialty">General Dentist</div>
+                </div>
+              </div>
+
+              <div class="appointment-details">
+                <div class="detail-item">
+                  <span class="detail-icon">🦷</span>
+                  <span>6-Month Checkup</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-icon">💰</span>
+                  <span>AED 200</span>
+                </div>
+              </div>
+
+              <div class="appointment-actions">
+                <button class="btn-action btn-secondary-action">View Summary</button>
+                <button class="btn-action btn-primary-action">Book Again</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 3: CALENDAR VIEW ==================== -->
+        <div class="screen-view" id="calendar-view">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('appointments-home')">←</button>
+            <div class="page-title">Calendar View</div>
+            <button class="back-btn" style="background: transparent;">📊</button>
+          </div>
+
+          <div class="screen-content">
+            <div style="padding: 20px;">
+              <div class="calendar-header" style="margin-bottom: 20px;">
+                <div class="month-year">December 2024</div>
+                <div class="calendar-nav">
+                  <button class="nav-arrow">←</button>
+                  <button class="nav-arrow">→</button>
+                </div>
+              </div>
+
+              <div class="weekdays">
+                <div class="weekday">Sun</div>
+                <div class="weekday">Mon</div>
+                <div class="weekday">Tue</div>
+                <div class="weekday">Wed</div>
+                <div class="weekday">Thu</div>
+                <div class="weekday">Fri</div>
+                <div class="weekday">Sat</div>
+              </div>
+
+              <div class="calendar-grid" style="gap: 4px;">
+                <div class="calendar-day other-month">28</div>
+                <div class="calendar-day other-month">29</div>
+                <div class="calendar-day other-month">30</div>
+                <div class="calendar-day other-month">31</div>
+                <div class="calendar-day">1</div>
+                <div class="calendar-day">2</div>
+                <div class="calendar-day">3</div>
+                <div class="calendar-day">4</div>
+                <div class="calendar-day">5</div>
+                <div class="calendar-day">6</div>
+                <div class="calendar-day">7</div>
+                <div class="calendar-day">8</div>
+                <div class="calendar-day">9</div>
+                <div class="calendar-day">10</div>
+                <div class="calendar-day">11</div>
+                <div class="calendar-day">12</div>
+                <div class="calendar-day">13</div>
+                <div class="calendar-day">14</div>
+                <div class="calendar-day has-appointment">15</div>
+                <div class="calendar-day">16</div>
+                <div class="calendar-day">17</div>
+                <div class="calendar-day">18</div>
+                <div class="calendar-day">19</div>
+                <div class="calendar-day">20</div>
+                <div class="calendar-day">21</div>
+                <div class="calendar-day">22</div>
+                <div class="calendar-day">23</div>
+                <div class="calendar-day">24</div>
+                <div class="calendar-day">25</div>
+                <div class="calendar-day">26</div>
+                <div class="calendar-day">27</div>
+                <div class="calendar-day today">28</div>
+                <div class="calendar-day has-appointment">29</div>
+                <div class="calendar-day">30</div>
+                <div class="calendar-day">31</div>
+              </div>
+
+              <div style="margin-top: 24px; padding: 16px; background: var(--bg-light); border-radius: 14px;">
+                <div style="font-size: 13px; font-weight: 800; color: var(--text-dark); margin-bottom: 12px;">LEGEND</div>
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 24px; height: 24px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 6px;"></div>
+                    <span style="color: var(--text-dark); font-weight: 600;">Has Appointment</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 24px; height: 24px; background: var(--bg-light); border: 2px solid var(--primary); border-radius: 6px;"></div>
+                    <span style="color: var(--text-dark); font-weight: 600;">Today</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section-title">Selected: Today (Dec 28)</div>
+
+              <div class="appointment-card today">
+                <div class="appointment-time">11:00 AM</div>
+                <div class="doctor-info" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+                  <div class="doctor-avatar">👨‍⚕️</div>
+                  <div class="doctor-details">
+                    <h3>Dr. Jean Moreau</h3>
+                    <div class="doctor-specialty">Teeth Cleaning • 45 min</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 4: APPOINTMENT DETAIL ==================== -->
+        <div class="screen-view" id="appointment-detail">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('appointments-home')">←</button>
+            <div class="page-title">Appointment Details</div>
+            <button class="back-btn" style="background: transparent;">⋮</button>
+          </div>
+
+          <div class="screen-content detail-view">
+            <div class="detail-header">
+              <div class="detail-booking-id">BOOKING ID: #BK-12345</div>
+              <div class="detail-time-large">11:00 AM</div>
+              <div class="detail-date-large">Today, December 28, 2024</div>
+            </div>
+
+            <div class="info-section">
+              <div class="info-section-title">Doctor Information</div>
+              <div class="doctor-info" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+                <div class="doctor-avatar">👨‍⚕️</div>
+                <div class="doctor-details">
+                  <h3>Dr. Jean Moreau</h3>
+                  <div class="doctor-specialty">General Dentist & Endodontist</div>
+                  <div style="font-size: 13px; color: var(--text-light); margin-top: 6px;">⭐ 4.9 (234 reviews)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="info-section">
+              <div class="info-section-title">Appointment Details</div>
+              <div class="info-row">
+                <div class="info-label">Service</div>
+                <div class="info-value">Professional Teeth Cleaning</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Duration</div>
+                <div class="info-value">45 minutes</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Status</div>
+                <div class="info-value" style="color: var(--primary);">✓ Confirmed</div>
+              </div>
+            </div>
+
+            <div class="info-section">
+              <div class="info-section-title">Clinic Information</div>
+              <div class="info-row">
+                <div class="info-label">Clinic</div>
+                <div class="info-value">Dubai Healthcare City</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Address</div>
+                <div class="info-value">Building 27, DHCC</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Phone</div>
+                <div class="info-value">+971 4 123 4567</div>
+              </div>
+            </div>
+
+            <div class="info-section">
+              <div class="info-section-title">Payment Information</div>
+              <div class="info-row">
+                <div class="info-label">Consultation Fee</div>
+                <div class="info-value">AED 250</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Insurance Coverage</div>
+                <div class="info-value">- AED 100</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Your Balance</div>
+                <div class="info-value" style="font-size: 18px; color: var(--primary);">AED 150</div>
+              </div>
+            </div>
+
+            <div class="appointment-actions">
+              <button class="btn-action btn-primary-action">Start Check-In</button>
+            </div>
+
+            <div class="appointment-actions" style="margin-top: 12px;">
+              <button class="btn-action btn-secondary-action" onclick="navigateTo('reschedule')">Reschedule</button>
+              <button class="btn-action btn-danger-action">Cancel Appointment</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 5: RESCHEDULE ==================== -->
+        <div class="screen-view" id="reschedule">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('appointment-detail')">←</button>
+            <div class="page-title">Reschedule Appointment</div>
+          </div>
+
+          <div class="screen-content" style="padding: 24px 20px 100px;">
+            <div style="background: #fef3c7; padding: 14px 16px; border-radius: 12px; margin-bottom: 24px; border: 2px solid var(--accent);">
+              <div style="font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 4px;">CURRENT APPOINTMENT</div>
+              <div style="font-size: 16px; font-weight: 800; color: var(--text-dark);">Today, Dec 28 at 11:00 AM</div>
+            </div>
+
+            <div class="section-title">Select New Date</div>
+
+            <div class="calendar-mini" style="border: 2px solid var(--border); border-radius: 18px; margin-bottom: 24px;">
+              <div class="calendar-header">
+                <div class="month-year">December 2024</div>
+                <div class="calendar-nav">
+                  <button class="nav-arrow">←</button>
+                  <button class="nav-arrow">→</button>
+                </div>
+              </div>
+
+              <div class="weekdays">
+                <div class="weekday">S</div>
+                <div class="weekday">M</div>
+                <div class="weekday">T</div>
+                <div class="weekday">W</div>
+                <div class="weekday">T</div>
+                <div class="weekday">F</div>
+                <div class="weekday">S</div>
+              </div>
+
+              <div class="calendar-grid">
+                <div class="calendar-day other-month">28</div>
+                <div class="calendar-day other-month">29</div>
+                <div class="calendar-day other-month">30</div>
+                <div class="calendar-day other-month">31</div>
+                <div class="calendar-day">1</div>
+                <div class="calendar-day">2</div>
+                <div class="calendar-day">3</div>
+                <div class="calendar-day">4</div>
+                <div class="calendar-day">5</div>
+                <div class="calendar-day">6</div>
+                <div class="calendar-day">7</div>
+                <div class="calendar-day">8</div>
+                <div class="calendar-day">9</div>
+                <div class="calendar-day">10</div>
+                <div class="calendar-day">11</div>
+                <div class="calendar-day">12</div>
+                <div class="calendar-day">13</div>
+                <div class="calendar-day">14</div>
+                <div class="calendar-day">15</div>
+                <div class="calendar-day">16</div>
+                <div class="calendar-day">17</div>
+                <div class="calendar-day">18</div>
+                <div class="calendar-day">19</div>
+                <div class="calendar-day">20</div>
+                <div class="calendar-day">21</div>
+                <div class="calendar-day">22</div>
+                <div class="calendar-day">23</div>
+                <div class="calendar-day">24</div>
+                <div class="calendar-day">25</div>
+                <div class="calendar-day">26</div>
+                <div class="calendar-day">27</div>
+                <div class="calendar-day today">28</div>
+                <div class="calendar-day">29</div>
+                <div class="calendar-day has-appointment">30</div>
+                <div class="calendar-day">31</div>
+              </div>
+            </div>
+
+            <div class="section-title">Available Time Slots - Dec 30</div>
+
+            <div class="time-slots">
+              <div class="time-slot selected">9:00 AM</div>
+              <div class="time-slot">10:00 AM</div>
+              <div class="time-slot">11:00 AM</div>
+              <div class="time-slot unavailable">12:00 PM</div>
+              <div class="time-slot">2:00 PM</div>
+              <div class="time-slot">3:00 PM</div>
+              <div class="time-slot unavailable">4:00 PM</div>
+              <div class="time-slot">5:00 PM</div>
+              <div class="time-slot">6:00 PM</div>
+            </div>
+
+            <div class="appointment-actions" style="margin-top: 24px;">
+              <button class="btn-action btn-secondary-action" onclick="navigateTo('appointment-detail')">Cancel</button>
+              <button class="btn-action btn-primary-action">Confirm Reschedule</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentScreen = 'appointments-home';
+
+function navigateTo(screenId) {
+  const current = document.getElementById(currentScreen);
+  const next = document.getElementById(screenId);
+  
+  if (!next) {
+    console.log('Screen not found:', screenId);
+    return;
+  }
+  
+  // Handle navigation
+  current.classList.remove('active');
+  next.classList.add('active');
+  
+  currentScreen = screenId;
+  
+  // Scroll to top
+  const content = next.querySelector('.screen-content');
+  if (content) {
+    content.scrollTop = 0;
+  }
+}
+
+// Prevent event bubbling for nested buttons
+document.addEventListener('click', function(e) {
+  if (e.target.matches('.btn-action')) {
+    e.stopPropagation();
+  }
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('Appointments & Schedule loaded');
+});
+</script>
+
+</body>
+</html>

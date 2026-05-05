@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OTP Verification | DentalCare</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --accent: #f59e0b;
+  --secondary: #ef4444;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container { max-width: 420px; width: 100%; }
+
+.phone {
+  width: 100%; max-width: 390px; height: 844px;
+  background: #1a1a1a; border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+  margin: 0 auto; position: relative;
+}
+.phone::before {
+  content: '';
+  position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 150px; height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px; z-index: 100;
+}
+
+.screen {
+  width: 100%; height: 100%;
+  background: #fff; border-radius: 35px;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 44px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+}
+.status-time { font-family: 'Sora',sans-serif; font-size: 15px; font-weight: 700; color: #fff; }
+.status-icons { display: flex; gap: 6px; font-size: 16px; color: #fff; }
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  padding: 10px 24px 36px;
+  flex-shrink: 0;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: -60px; right: -50px;
+  width: 190px; height: 190px; border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+}
+.hero::after {
+  content: '';
+  position: absolute; bottom: -55px; left: -40px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+
+.back-btn {
+  align-self: flex-start;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; cursor: pointer; border: none; color: #fff;
+  margin-bottom: 20px; position: relative; z-index: 1;
+}
+
+.hero-icon {
+  width: 72px; height: 72px; border-radius: 22px;
+  background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+  border: 2px solid rgba(255,255,255,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; margin-bottom: 18px;
+  position: relative; z-index: 1;
+  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+.hero-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 24px; font-weight: 800; color: #fff;
+  margin-bottom: 8px; position: relative; z-index: 1;
+}
+.hero-sub {
+  font-size: 13px; color: rgba(255,255,255,0.85);
+  font-weight: 600; line-height: 1.6;
+  position: relative; z-index: 1; max-width: 260px;
+}
+
+/* Phone pill */
+.phone-pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.15); backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255,255,255,0.25);
+  border-radius: 40px; padding: 10px 18px;
+  margin-top: 18px; position: relative; z-index: 1;
+}
+.phone-pill-num {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px; font-weight: 800; color: #fff;
+}
+.phone-pill-edit {
+  font-size: 11px; font-weight: 800;
+  color: rgba(255,255,255,0.7);
+  cursor: pointer; text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Body */
+.body {
+  flex: 1; background: var(--bg-light);
+  padding: 36px 24px 0;
+  display: flex; flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+}
+.body::-webkit-scrollbar { width: 3px; }
+.body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+
+/* OTP boxes */
+.otp-label {
+  font-size: 12px; font-weight: 800; color: var(--text-light);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 16px; text-align: center;
+}
+
+.otp-row {
+  display: flex; gap: 14px;
+  justify-content: center; margin-bottom: 8px;
+}
+
+.otp-box {
+  width: 64px; height: 68px;
+  border: 2.5px solid var(--border);
+  border-radius: 18px; background: #fff;
+  text-align: center;
+  font-family: 'Sora', sans-serif;
+  font-size: 28px; font-weight: 800; color: var(--text-dark);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  caret-color: var(--primary);
+}
+.otp-box:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 4px rgba(29,158,117,0.12);
+}
+.otp-box.filled {
+  border-color: var(--primary);
+  background: #f0fdf8;
+}
+.otp-box.error {
+  border-color: var(--secondary);
+  background: #fff5f5;
+  animation: shake 0.35s ease;
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  60%      { transform: translateX(6px); }
+}
+
+/* Timer */
+.timer-row {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 20px;
+}
+.timer-circle {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #fff; border: 2.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; flex-shrink: 0;
+}
+.timer-svg {
+  position: absolute; top: -2px; left: -2px;
+  width: 48px; height: 48px;
+  transform: rotate(-90deg);
+}
+.timer-track {
+  fill: none; stroke: var(--border); stroke-width: 3;
+}
+.timer-fill {
+  fill: none; stroke: var(--primary); stroke-width: 3;
+  stroke-dasharray: 126; stroke-dashoffset: 0;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+.timer-num {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px; font-weight: 800; color: var(--primary);
+  position: relative; z-index: 1;
+}
+
+.timer-text {
+  font-size: 13px; font-weight: 600; color: var(--text-light);
+}
+.resend-link {
+  font-size: 13px; font-weight: 800; color: var(--primary);
+  cursor: pointer; text-decoration: underline;
+  text-underline-offset: 2px; display: none;
+}
+
+/* Fallback options */
+.fallback-row {
+  display: flex; gap: 10px; margin-top: 28px; width: 100%;
+}
+.fallback-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 6px;
+  background: #fff; border: 2px solid var(--border);
+  border-radius: 16px; padding: 14px 8px;
+  cursor: pointer; transition: border-color 0.18s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.fallback-btn:hover { border-color: #94a3b8; }
+.fallback-btn:active { border-color: var(--primary-light); background: #f0fdf8; }
+.fallback-icon { font-size: 22px; }
+.fallback-label { font-size: 12px; font-weight: 800; color: var(--text-dark); }
+.fallback-sub { font-size: 10px; color: var(--text-light); font-weight: 600; }
+
+/* Security note */
+.security-note {
+  width: 100%;
+  background: #fff; border: 2px solid var(--border);
+  border-radius: 16px; padding: 14px 16px;
+  display: flex; align-items: flex-start; gap: 12px;
+  margin-top: 20px;
+}
+.security-note-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.security-note-text { font-size: 12px; color: var(--text-light); font-weight: 600; line-height: 1.6; }
+.security-note-text strong { color: var(--text-dark); font-weight: 800; }
+
+/* CTA */
+.cta-bar {
+  position: absolute; bottom: 0; left: 12px; right: 12px;
+  padding: 14px 16px 24px;
+  background: linear-gradient(to top, #fff 70%, transparent);
+  border-radius: 0 0 35px 35px;
+  z-index: 30;
+}
+.btn-primary {
+  width: 100%; padding: 18px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none; border-radius: 16px;
+  color: #fff; font-size: 16px; font-weight: 800;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(15,110,86,0.3);
+  transition: transform 0.15s, opacity 0.15s;
+}
+.btn-primary:disabled {
+  opacity: 0.45; cursor: not-allowed;
+  box-shadow: none;
+}
+.btn-primary:not(:disabled):active { transform: scale(0.98); }
+
+.bottom-pad { height: 90px; flex-shrink: 0; }
+
+@media (max-width: 480px) {
+  body { padding: 20px 10px; }
+  .phone { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <!-- Hero -->
+      <div class="hero">
+        <button class="back-btn">←</button>
+        <div class="hero-icon">📱</div>
+        <div class="hero-title">Verify your number</div>
+        <div class="hero-sub">We've sent a 4-digit code via SMS to your registered mobile number.</div>
+        <div class="phone-pill">
+          <span style="font-size:16px;">🇦🇪</span>
+          <span class="phone-pill-num">+971 50 123 4567</span>
+          <span class="phone-pill-edit">Edit</span>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="body">
+
+        <div class="otp-label">Enter 4-digit code</div>
+
+        <!-- OTP Boxes -->
+        <div class="otp-row">
+          <input class="otp-box" id="b1" type="number" maxlength="1"
+                 oninput="advance(this,'b1','b2')" onkeydown="back(event,'b1',null)">
+          <input class="otp-box" id="b2" type="number" maxlength="1"
+                 oninput="advance(this,'b2','b3')" onkeydown="back(event,'b2','b1')">
+          <input class="otp-box" id="b3" type="number" maxlength="1"
+                 oninput="advance(this,'b3','b4')" onkeydown="back(event,'b3','b2')">
+          <input class="otp-box" id="b4" type="number" maxlength="1"
+                 oninput="advance(this,'b4',null)"  onkeydown="back(event,'b4','b3')">
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-row">
+          <div class="timer-circle">
+            <svg class="timer-svg" viewBox="0 0 48 48">
+              <circle class="timer-track" cx="24" cy="24" r="20"/>
+              <circle class="timer-fill" id="timerArc" cx="24" cy="24" r="20"/>
+            </svg>
+            <span class="timer-num" id="timerNum">45</span>
+          </div>
+          <span class="timer-text" id="timerText">Resend code in&nbsp;<strong id="timerCount">0:45</strong></span>
+          <span class="resend-link" id="resendBtn" onclick="resendOtp()">Resend code</span>
+        </div>
+
+        <!-- Fallback Options -->
+        <div class="fallback-row">
+          <div class="fallback-btn">
+            <div class="fallback-icon">📞</div>
+            <div class="fallback-label">Call me</div>
+            <div class="fallback-sub">Voice OTP</div>
+          </div>
+          <div class="fallback-btn">
+            <div class="fallback-icon">💬</div>
+            <div class="fallback-label">WhatsApp</div>
+            <div class="fallback-sub">Send via WA</div>
+          </div>
+          <div class="fallback-btn">
+            <div class="fallback-icon">✉️</div>
+            <div class="fallback-label">Email OTP</div>
+            <div class="fallback-sub">To your inbox</div>
+          </div>
+        </div>
+
+        <!-- Security Note -->
+        <div class="security-note">
+          <div class="security-note-icon">🔒</div>
+          <div class="security-note-text">
+            <strong>Never share your OTP.</strong> DentalCare staff will never ask for this code. This code is valid for <strong>5 minutes</strong> and single use only.
+          </div>
+        </div>
+
+        <div class="bottom-pad"></div>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-bar">
+        <button class="btn-primary" id="verifyBtn" disabled onclick="goto('main_page.html');">Verify & Continue →</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── OTP BOX LOGIC ── */
+function advance(el, curId, nextId) {
+  const val = el.value.toString().replace(/[^0-9]/g,'').slice(-1);
+  el.value = val;
+  if (val) {
+    el.classList.add('filled');
+    if (nextId) document.getElementById(nextId).focus();
+  } else {
+    el.classList.remove('filled');
+  }
+  checkComplete();
+}
+
+function back(e, curId, prevId) {
+  const el = document.getElementById(curId);
+  if (e.key === 'Backspace' && !el.value && prevId) {
+    const prev = document.getElementById(prevId);
+    prev.value = '';
+    prev.classList.remove('filled');
+    prev.focus();
+  }
+}
+
+function checkComplete() {
+  const all = ['b1','b2','b3','b4'].every(id => document.getElementById(id).value !== '');
+  document.getElementById('verifyBtn').disabled = !all;
+}
+
+/* ── COUNTDOWN TIMER ── */
+let secs = 45;
+const TOTAL = 45;
+const arc = document.getElementById('timerArc');
+const CIRC = 2 * Math.PI * 20; // ~125.66
+
+function updateTimer() {
+  const num = document.getElementById('timerNum');
+  const count = document.getElementById('timerCount');
+  const timerText = document.getElementById('timerText');
+  const resendBtn = document.getElementById('resendBtn');
+
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  const display = `${m}:${s.toString().padStart(2,'0')}`;
+
+  num.textContent = secs;
+  count.textContent = display;
+
+  // shrink arc
+  const offset = CIRC * (1 - secs / TOTAL);
+  arc.style.strokeDashoffset = offset;
+
+  if (secs <= 0) {
+    timerText.style.display = 'none';
+    resendBtn.style.display = 'inline';
+    arc.style.stroke = '#e2e8f0';
+    num.textContent = '✓';
+    num.style.fontSize = '14px';
+    return;
+  }
+  secs--;
+  setTimeout(updateTimer, 1000);
+}
+
+updateTimer();
+
+function resendOtp() {
+  secs = 45;
+  document.getElementById('timerText').style.display = 'flex';
+  document.getElementById('resendBtn').style.display = 'none';
+  document.getElementById('timerNum').textContent = 45;
+  document.getElementById('timerNum').style.fontSize = '13px';
+  arc.style.stroke = 'var(--primary)';
+  arc.style.strokeDashoffset = 0;
+  ['b1','b2','b3','b4'].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = '';
+    el.classList.remove('filled','error');
+  });
+  document.getElementById('verifyBtn').disabled = true;
+  updateTimer();
+}
+
+
+function goto(page){
+  location.href = "./" + page;
+}
+</script>
+</body>
+</html>

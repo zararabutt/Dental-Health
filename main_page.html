@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Patient App - Complete Interactive Prototype</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --secondary: #ef4444;
+  --secondary-light: #f87171;
+  --accent: #f59e0b;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container {
+  max-width: 420px;
+  width: 100%;
+  position: relative;
+}
+
+/* Phone Frame */
+.phone {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  background: #1a1a1a;
+  border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+  margin: 0 auto;
+  position: relative;
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px;
+  z-index: 100;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 35px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 44px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  position: relative;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.status-time {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.status-icons {
+  display: flex;
+  gap: 6px;
+  font-size: 16px;
+}
+
+/* Screen Container */
+.screens-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.screen-view.active {
+  display: flex;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.screen-view.prev {
+  transform: translateX(-100%);
+}
+
+/* Common Elements */
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.screen-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.screen-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.top-nav {
+  padding: 16px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+}
+
+.page-title {
+  flex: 1;
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 16px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+/* ========== SPLASH SCREEN ========== */
+
+.splash {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.splash::before,
+.splash::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.splash::before {
+  width: 400px;
+  height: 400px;
+  top: -150px;
+  right: -100px;
+}
+
+.splash::after {
+  width: 300px;
+  height: 300px;
+  bottom: -80px;
+  left: -80px;
+}
+
+.splash-logo {
+  width: 120px;
+  height: 120px;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64px;
+  margin-bottom: 32px;
+  position: relative;
+  z-index: 1;
+  animation: float 3s ease-in-out infinite;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+.splash-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.splash-tagline {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 60px;
+  position: relative;
+  z-index: 1;
+  font-weight: 600;
+}
+
+.splash-loader {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ========== LOGIN SCREEN ========== */
+
+.login {
+  padding: 32px 24px;
+}
+
+.login-header {
+  margin-bottom: 40px;
+}
+
+.login-icon {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  margin-bottom: 24px;
+  box-shadow: 0 12px 40px rgba(15, 110, 86, 0.25);
+}
+
+.login-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+}
+
+.login-subtitle {
+  font-size: 15px;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 16px 18px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-size: 16px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary-light);
+  background: #f8fdfb;
+}
+
+.login-link {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-light);
+  margin-top: 20px;
+}
+
+.login-link a {
+  color: var(--primary-light);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ========== HOME DASHBOARD ========== */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.home-header {
+  padding: 20px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.home-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.home-greeting {
+  font-size: 14px;
+  color: var(--text-light);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.home-name {
+  font-family: 'Sora', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.home-profile {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #d97706);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.home-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 20px 90px;
+  background: var(--bg-light);
+}
+
+.section-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin: 24px 0 14px;
+}
+
+.hero-card {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 24px;
+  padding: 24px;
+  margin-bottom: 24px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(15, 110, 86, 0.3);
+}
+
+.hero-card::before {
+  content: '';
+  position: absolute;
+  top: -60%;
+  right: -30%;
+  width: 250px;
+  height: 250px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+}
+
+.hero-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-subtitle {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.95);
+  margin-bottom: 18px;
+  line-height: 1.5;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-btn {
+  display: inline-flex;
+  padding: 12px 24px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  position: relative;
+  z-index: 1;
+  border: none;
+  cursor: pointer;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.action-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-card:active {
+  border-color: var(--primary-light);
+  transform: translateY(-2px);
+}
+
+.action-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+
+.action-card:nth-child(1) .action-icon { background: #fef3c7; }
+.action-card:nth-child(2) .action-icon { background: #dbeafe; }
+.action-card:nth-child(3) .action-icon { background: #fce7f3; }
+.action-card:nth-child(4) .action-icon { background: #e9d5ff; }
+.action-card:nth-child(5) .action-icon { background: #fce7f3; }
+.action-card:nth-child(6) .action-icon { background: #e9d5ff; }
+
+.action-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.action-subtitle {
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: #fff;
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0 12px;
+  border-radius: 0 0 35px 35px;
+  z-index: 40;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: 6px;
+}
+
+.nav-icon {
+  font-size: 24px;
+  opacity: 0.4;
+  transition: all 0.2s;
+}
+
+.nav-item.active .nav-icon {
+  opacity: 1;
+}
+
+.nav-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  transition: all 0.2s;
+}
+
+.nav-item.active .nav-label {
+  color: var(--primary-light);
+}
+
+/* ========== PROBLEM SELECTION ========== */
+
+.problem-selection {
+  padding: 24px 20px 100px;
+}
+
+.header-section {
+  margin-bottom: 32px;
+}
+
+.header-icon {
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, var(--secondary), #dc2626);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
+}
+
+.header-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.header-subtitle {
+  font-size: 15px;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+.problem-chips {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.problem-chip {
+  padding: 18px 16px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.problem-chip:active {
+  border-color: var(--secondary);
+  background: #fef2f2;
+  transform: scale(0.98);
+}
+
+.chip-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.chip-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+
+
+/* ========== SMILE SIMULATOR ========== */
+
+.simulator-screen {
+  padding: 24px 20px 100px;
+}
+
+.upload-area {
+  background: linear-gradient(135deg, var(--bg-light), #e2e8f0);
+  border: 3px dashed var(--border);
+  border-radius: 24px;
+  padding: 40px 20px;
+  text-align: center;
+  margin-bottom: 24px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.upload-area:hover {
+  border-color: var(--purple);
+  background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+}
+
+.upload-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.upload-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.upload-subtitle {
+  font-size: 14px;
+  color: var(--text-light);
+}
+
+.treatment-options {
+  margin-bottom: 24px;
+}
+
+.option-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.option-card.selected {
+  border-color: var(--purple);
+  background: linear-gradient(to right, #f5f3ff, #fff);
+}
+
+.option-radio {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.option-card.selected .option-radio {
+  border-color: var(--purple);
+}
+
+.option-card.selected .option-radio::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--purple);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.option-content h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.option-content p {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+.comparison-view {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.comparison-header {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.comparison-item {
+  text-align: center;
+}
+
+.comparison-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-light);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.comparison-image {
+  width: 100%;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, var(--bg-light), #e2e8f0);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.share-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.share-btn {
+  padding: 14px;
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ========== COST ESTIMATOR ========== */
+
+.estimator-screen {
+  padding: 24px 20px 100px;
+}
+
+.service-selector {
+  margin-bottom: 24px;
+}
+
+.service-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.service-card.selected {
+  border-color: var(--blue);
+  background: linear-gradient(to right, #eff6ff, #fff);
+}
+
+.service-info {
+  flex: 1;
+}
+
+.service-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.service-duration {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+.service-price {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--blue);
+}
+
+.insurance-section {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.insurance-header {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 16px;
+}
+
+.insurance-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.toggle-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.toggle-switch {
+  width: 52px;
+  height: 28px;
+  background: #cbd5e1;
+  border-radius: 14px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.toggle-switch.active {
+  background: var(--primary);
+}
+
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  border-radius: 50%;
+  top: 3px;
+  left: 3px;
+  transition: all 0.3s;
+}
+
+.toggle-switch.active::after {
+  left: 27px;
+}
+
+.coverage-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.cost-breakdown {
+  background: linear-gradient(135deg, var(--blue), #2563eb);
+  border-radius: 24px;
+  padding: 24px;
+  color: #fff;
+  margin-bottom: 24px;
+}
+
+.breakdown-title {
+  font-size: 14px;
+  opacity: 0.9;
+  font-weight: 700;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.breakdown-row:last-child {
+  border-bottom: none;
+  padding-top: 16px;
+  margin-top: 8px;
+  border-top: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.breakdown-label {
+  font-size: 14px;
+}
+
+.breakdown-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.breakdown-row:last-child .breakdown-value {
+  font-size: 28px;
+}
+
+.payment-plans {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.plan-option {
+  padding: 16px;
+  background: var(--bg-light);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.plan-option.selected {
+  border-color: var(--blue);
+  background: #eff6ff;
+}
+
+.plan-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+
+.plan-details {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+/* ========== AI SCAN INTRO ========== */
+
+.scan-intro {
+  padding: 24px 20px 100px;
+}
+
+.feature-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.feature-badge {
+  padding: 6px 14px;
+  background: #dcfce7;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.how-it-works {
+  margin-top: 32px;
+}
+
+.step-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 14px;
+  display: flex;
+  gap: 16px;
+}
+
+.step-number {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+
+.step-desc {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+/* ========== SUCCESS/CONFIRMATION ========== */
+
+.success-screen {
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.success-icon {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 50px;
+  margin-bottom: 24px;
+  box-shadow: 0 12px 40px rgba(16, 185, 129, 0.3);
+  animation: scaleIn 0.5s ease;
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+.success-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.success-subtitle {
+  font-size: 16px;
+  color: var(--text-light);
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+
+.info-box {
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  width: 100%;
+  text-align: left;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-size: 14px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.info-value {
+  font-size: 14px;
+  color: var(--text-dark);
+  font-weight: 800;
+}
+
+/* Navigation Helper */
+.nav-helper {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(26, 39, 68, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 12px 24px;
+  border-radius: 30px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 1000;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  display: none;
+}
+
+
+
+/* ========== TREATMENT BENEFIT PREDICTOR ========== */
+
+.predictor-screen {
+  padding: 24px 20px 100px;
+}
+
+.prediction-card {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 24px;
+  padding: 28px 24px;
+  color: #fff;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.prediction-score {
+  font-family: 'Sora', sans-serif;
+  font-size: 72px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  line-height: 1;
+}
+
+.prediction-label {
+  font-size: 16px;
+  opacity: 0.95;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.prediction-sublabel {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.benefits-list {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.benefit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--bg-light);
+}
+
+.benefit-item:last-child {
+  border-bottom: none;
+}
+
+.benefit-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #dcfce7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.benefit-content h4 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.benefit-content p {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+.timeline-section {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.timeline-header {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 20px;
+}
+
+.timeline-item {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 36px;
+  width: 2px;
+  height: calc(100% - 20px);
+  background: var(--border);
+}
+
+.timeline-item:last-child::before {
+  display: none;
+}
+
+.timeline-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.timeline-content h4 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.timeline-content p {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+.confidence-meter {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.meter-header {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.meter-bar {
+  height: 12px;
+  background: var(--bg-light);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  border-radius: 6px;
+  transition: width 0.5s ease;
+}
+
+.meter-label {
+  font-size: 13px;
+  color: var(--text-light);
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 20px 10px;
+  }
+  
+  .phone {
+    max-width: 100%;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <div class="screens-wrapper">
+        
+       
+
+        <!-- ==================== SCREEN 3: HOME DASHBOARD ==================== -->
+        <div class="screen-view active" id="home">
+          <div class="home-header">
+            <div class="home-top">
+              <div>
+                <div class="home-greeting">Good morning,</div>
+                <div class="home-name">Mr.Jamal Hashmi</div>
+              </div>
+              <div class="home-profile">JH</div>
+            </div>
+          </div>
+
+          <div class="home-content">
+            <div class="section-title">What would you like to do today?</div>
+
+            <div class="hero-card" onclick="navigateTo('scan-intro')">
+              <div class="hero-title">🔍 Check My Teeth</div>
+              <div class="hero-subtitle">
+                Get instant AI analysis of your oral health. Detect 40+ conditions in 3 seconds.
+              </div>
+              <button class="hero-btn">Open Scanner →</button>
+            </div>
+
+            <div class="action-grid">
+              <div class="action-card" onclick="navigateTo('problem-selection')">
+                <div class="action-icon">🦷</div>
+                <div class="action-title">I Have a Problem</div>
+                <div class="action-subtitle">Get urgent care</div>
+              </div>
+
+              <div class="action-card" onclick="goto('Appointments View.html')">
+                <div class="action-icon">📅</div>
+                <div class="action-title">Appointments</div>
+                <div class="action-subtitle">View schedule</div>
+              </div>
+
+              <div class="action-card" onclick="goto('DentalCare_Health_Passport.html')">
+                <div class="action-icon">💳</div>
+                <div class="action-title">Health Passport</div>
+                <div class="action-subtitle">View records</div>
+              </div>
+
+              <div class="action-card" onclick="goto('Rewards_Loyalty.html')">
+                <div class="action-icon">🎁</div>
+                <div class="action-title">Rewards</div>
+                <div class="action-subtitle">1,240 points</div>
+              </div>
+              <div class="action-card" onclick="navigateTo('smile-simulator')">
+                <div class="action-icon">😁</div>
+                <div class="action-title">Smile Simulator</div>
+                <div class="action-subtitle">Preview results</div>
+              </div>
+
+              <div class="action-card" onclick="navigateTo('cost-estimator')">
+                <div class="action-icon">💰</div>
+                <div class="action-title">Cost Estimator</div>
+                <div class="action-subtitle">Plan budget</div>
+              </div>
+              <div class="action-card" onclick="navigateTo('treatment-predictor')">
+                <div class="action-icon">💰</div>
+                <div class="action-title">Benefit Predictor</div>
+                <div class="action-subtitle">Plan budget</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-nav">
+            <div class="nav-item active">
+              <div class="nav-icon">🏠</div>
+              <div class="nav-label">Home</div>
+            </div>
+            <div class="nav-item active" onclick="goto('XRay_Scan.html')">
+              <div class="nav-icon">🔍</div>
+              <div class="nav-label">AI Scan</div>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">📅</div>
+              <div class="nav-label">Bookings</div>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">💬</div>
+              <div class="nav-label">Chat</div>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">👤</div>
+              <div class="nav-label">Profile</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== FLOW A: PROBLEM SELECTION ==================== -->
+        <div class="screen-view" id="problem-selection">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <div class="page-title">I Have a Problem</div>
+          </div>
+
+          <div class="screen-content problem-selection">
+            <div class="header-section">
+              <div class="header-icon">🦷</div>
+              <h2 class="header-title">What's bothering you?</h2>
+              <p class="header-subtitle">Select your primary concern or describe your problem below</p>
+            </div>
+
+            <div class="problem-chips">
+              <div class="problem-chip" onclick="navigateTo('triage-result')">
+                <div class="chip-icon">😫</div>
+                <div class="chip-label">Toothache</div>
+              </div>
+              <div class="problem-chip" onclick="navigateTo('triage-result')">
+                <div class="chip-icon">🦷</div>
+                <div class="chip-label">Cavity</div>
+              </div>
+              <div class="problem-chip" onclick="navigateTo('triage-result')">
+                <div class="chip-icon">💧</div>
+                <div class="chip-label">Gum Pain</div>
+              </div>
+              <div class="problem-chip" onclick="navigateTo('triage-result')">
+                <div class="chip-icon">🩸</div>
+                <div class="chip-label">Bleeding</div>
+              </div>
+              <div class="problem-chip" onclick="navigateTo('triage-result')">
+                <div class="chip-icon">❄️</div>
+                <div class="chip-label">Sensitivity</div>
+              </div>
+              <div class="problem-chip" onclick="navigateTo('triage-result')">
+                <div class="chip-icon">🚨</div>
+                <div class="chip-label">Emergency</div>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('triage-result')">Continue to Symptom Check</button>
+          </div>
+        </div>
+
+        <!-- ==================== FLOW A: TRIAGE RESULT ==================== -->
+        <div class="screen-view" id="triage-result">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('problem-selection')">←</button>
+            <div class="page-title">AI Triage Results</div>
+          </div>
+
+          <div class="screen-content" style="padding: 24px 20px 100px;">
+            <div style="background: linear-gradient(135deg, #f97316, #ea580c); border-radius: 24px; padding: 24px; margin-bottom: 24px; text-align: center; color: #fff;">
+              <div style="font-size: 48px; margin-bottom: 12px;">⚠️</div>
+              <div style="font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 800; margin-bottom: 8px;">MEDIUM URGENCY</div>
+              <div style="font-size: 14px; opacity: 0.95;">Book appointment within 1-2 days</div>
+            </div>
+
+            <div class="info-box">
+              <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 12px; color: var(--text-dark);">Analysis Summary</h3>
+              <div class="info-row">
+                <div class="info-label">Symptom</div>
+                <div class="info-value">Toothache</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Severity</div>
+                <div class="info-value">Moderate (6/10)</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Duration</div>
+                <div class="info-value">2-3 days</div>
+              </div>
+            </div>
+
+            <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 14px; color: var(--text-dark);">Recommended Action</h3>
+            <p style="font-size: 14px; color: var(--text-light); line-height: 1.6; margin-bottom: 24px;">
+              Based on your symptoms, we recommend booking an appointment with a dentist within the next 1-2 days. Early treatment can prevent complications.
+            </p>
+
+            <button class="btn-primary" onclick="navigateTo('doctor-list')">Find a Dentist</button>
+          </div>
+        </div>
+
+        <!-- ==================== FLOW A: DOCTOR LIST ==================== -->
+        <div class="screen-view" id="doctor-list">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('triage-result')">←</button>
+            <div class="page-title">Recommended Dentists</div>
+          </div>
+
+          <div class="screen-content" style="padding: 20px 20px 100px;">
+            <div style="background: #f8fdfb; padding: 14px 16px; border-radius: 12px; margin-bottom: 20px; border: 2px solid #d1fae5;">
+              <div style="font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 4px;">✨ AI MATCHED FOR YOU</div>
+              <div style="font-size: 13px; color: var(--text-light);">Based on your symptoms: Toothache (Medium urgency)</div>
+            </div>
+
+            <div style="background: #fff; border: 2px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 14px; cursor: pointer;" onclick="navigateTo('booking')">
+              <div style="display: flex; gap: 14px; margin-bottom: 14px;">
+                <div style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0;">👨‍⚕️</div>
+                <div style="flex: 1;">
+                  <h3 style="font-size: 16px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">Dr. Akhter Ahmed</h3>
+                  <div style="font-size: 13px; color: var(--text-light); margin-bottom: 6px;">General Dentist & Endodontist</div>
+                  <div style="display: flex; gap: 12px; font-size: 12px;">
+                    <span>⭐ 4.9 (234)</span>
+                    <span>📍 3.2 km</span>
+                  </div>
+                </div>
+              </div>
+              <div style="background: #dcfce7; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">
+                Next available: Tomorrow 2:00 PM
+              </div>
+              <button class="btn-primary" style="padding: 12px;" >Book Appointment</button>
+            </div>
+
+            <div style="background: #fff; border: 2px solid var(--border); border-radius: 18px; padding: 20px; cursor: pointer;">
+              <div style="display: flex; gap: 14px;">
+                <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #3b82f6, #2563eb); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0;">👩‍⚕️</div>
+                <div style="flex: 1;">
+                  <h3 style="font-size: 16px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">Dr. Sarah Ahmed</h3>
+                  <div style="font-size: 13px; color: var(--text-light); margin-bottom: 6px;">Cosmetic & General Dentist</div>
+                  <div style="display: flex; gap: 12px; font-size: 12px;">
+                    <span>⭐ 4.8 (189)</span>
+                    <span>📍 4.5 km</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TREATMENT BENEFIT PREDICTOR ==================== -->
+        <div class="screen-view" id="treatment-predictor">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <div class="page-title">Treatment Predictor</div>
+            <button class="back-btn" style="background: transparent;">📊</button>
+          </div>
+
+          <div class="screen-content predictor-screen">
+            <div class="prediction-card">
+              <div class="prediction-score">94%</div>
+              <div class="prediction-label">Success Probability</div>
+              <div class="prediction-sublabel">Based on your dental health profile</div>
+            </div>
+
+            <div class="section-title">Predicted Benefits</div>
+
+            <div class="benefits-list">
+              <div class="benefit-item">
+                <div class="benefit-icon">✨</div>
+                <div class="benefit-content">
+                  <h4>Improved Appearance</h4>
+                  <p>2-3 shades whiter, noticeable within 7 days of treatment completion</p>
+                </div>
+              </div>
+
+              <div class="benefit-item">
+                <div class="benefit-icon">😁</div>
+                <div class="benefit-content">
+                  <h4>Enhanced Confidence</h4>
+                  <p>86% of patients report increased confidence in social situations</p>
+                </div>
+              </div>
+
+              <div class="benefit-item">
+                <div class="benefit-icon">🦷</div>
+                <div class="benefit-content">
+                  <h4>Better Oral Health</h4>
+                  <p>Reduces cavity risk by 45% with regular maintenance</p>
+                </div>
+              </div>
+
+              <div class="benefit-item">
+                <div class="benefit-icon">💰</div>
+                <div class="benefit-content">
+                  <h4>Long-term Savings</h4>
+                  <p>Prevents future procedures costing up to AED 5,000</p>
+                </div>
+              </div>
+
+              <div class="benefit-item">
+                <div class="benefit-icon">⏱️</div>
+                <div class="benefit-content">
+                  <h4>Lasting Results</h4>
+                  <p>Expected to last 2-3 years with proper care</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">Treatment Timeline</div>
+
+            <div class="timeline-section">
+              <div class="timeline-header">What to Expect</div>
+
+              <div class="timeline-item">
+                <div class="timeline-dot">1</div>
+                <div class="timeline-content">
+                  <h4>Week 1 - Initial Treatment</h4>
+                  <p>First cleaning session, immediate visible improvement</p>
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-dot">2</div>
+                <div class="timeline-content">
+                  <h4>Week 2-3 - Optimal Results</h4>
+                  <p>Full results visible, teeth 2-3 shades whiter</p>
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-dot">3</div>
+                <div class="timeline-content">
+                  <h4>Month 3 - Follow-up Check</h4>
+                  <p>Evaluation and touch-up if needed</p>
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-dot">4</div>
+                <div class="timeline-content">
+                  <h4>6 Months+ - Maintenance</h4>
+                  <p>Regular check-ups every 6 months to maintain results</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">AI Confidence Level</div>
+
+            <div class="confidence-meter">
+              <div class="meter-header">Prediction Accuracy</div>
+              <div class="meter-bar">
+                <div class="meter-fill" style="width: 94%;"></div>
+              </div>
+              <div class="meter-label">Based on 15,000+ similar cases in our database</div>
+            </div>
+
+            <div style="background: #dcfce7; padding: 16px; border-radius: 14px; margin-bottom: 24px; border: 2px solid var(--primary);">
+              <div style="font-size: 13px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">💡 RECOMMENDATION</div>
+              <div style="font-size: 14px; color: var(--text-dark); line-height: 1.6;">
+                Based on your profile, this treatment is highly recommended. Success rate is above average for your age group and oral health condition.
+              </div>
+            </div>
+
+            <button class="btn-primary">Proceed with Treatment</button>
+            <button class="btn-secondary" style="margin-top: 12px;">Consult with Doctor First</button>
+          </div>
+        </div>
+
+        <!-- ==================== FLOW A: BOOKING ==================== -->
+        <div class="screen-view" id="booking">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('doctor-list')">←</button>
+            <div class="page-title">Book Appointment</div>
+          </div>
+
+          <div class="screen-content" style="padding: 24px 20px 100px;">
+            <div class="info-box" style="margin-bottom: 24px;">
+              <div style="display: flex; gap: 14px; align-items: center; margin-bottom: 12px;">
+                <div style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">👨‍⚕️</div>
+                <div>
+                  <h3 style="font-size: 16px; font-weight: 800; color: var(--text-dark);">Dr. Akhter Ahmed</h3>
+                  <div style="font-size: 13px; color: var(--text-light);">General Dentist</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+              <label style="display: block; font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 12px;">Select Date</label>
+              <div style="background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 16px; font-size: 15px; font-weight: 700; color: var(--text-dark);">📅 Tomorrow, Dec 29, 2024</div>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+              <label style="display: block; font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 12px;">Select Time</label>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                <div style="padding: 12px; background: #dcfce7; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 14px; font-weight: 700; color: var(--primary);">2:00 PM</div>
+                <div style="padding: 12px; background: #fff; border: 2px solid var(--border); border-radius: 10px; text-align: center; font-size: 14px; font-weight: 700; color: var(--text-dark);">3:30 PM</div>
+                <div style="padding: 12px; background: #fff; border: 2px solid var(--border); border-radius: 10px; text-align: center; font-size: 14px; font-weight: 700; color: var(--text-dark);">5:00 PM</div>
+              </div>
+            </div>
+
+            <div class="info-box" style="margin-bottom: 24px;">
+              <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 12px; color: var(--text-dark);">Booking Summary</h3>
+              <div class="info-row">
+                <div class="info-label">Service</div>
+                <div class="info-value">General Checkup</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Duration</div>
+                <div class="info-value">45 minutes</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Cost</div>
+                <div class="info-value">AED 250</div>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('booking-success')">Confirm Booking</button>
+          </div>
+        </div>
+
+        <!-- ==================== FLOW A: BOOKING SUCCESS ==================== -->
+        <div class="screen-view" id="booking-success">
+          <div class="screen-content success-screen">
+            <div class="success-icon">✓</div>
+            <h2 class="success-title">Booking Confirmed!</h2>
+            <p class="success-subtitle">Your appointment has been successfully scheduled</p>
+
+            <div class="info-box">
+              <div class="info-row">
+                <div class="info-label">Booking ID</div>
+                <div class="info-value">#BK-12345</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Doctor</div>
+                <div class="info-value">Dr. Akhter Ahmed</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Date & Time</div>
+                <div class="info-value">Dec 29, 2:00 PM</div>
+              </div>
+              <div class="info-row">
+                <div class="info-label">Clinic</div>
+                <div class="info-value">Dubai Healthcare City</div>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('home')">Back to Home</button>
+            <button class="btn-secondary" style="margin-top: 12px;">Add to Calendar</button>
+          </div>
+        </div>
+
+        <!-- ==================== FLOW B: AI SCAN INTRO ==================== -->
+        <div class="screen-view" id="scan-intro">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <div class="page-title">AI Oral Scan</div>
+          </div>
+
+          <div class="screen-content scan-intro">
+            <div class="header-section">
+              <div class="header-icon" style="background: linear-gradient(135deg, var(--primary), var(--primary-light));">📸</div>
+              <h2 class="header-title">Check Your Teeth</h2>
+              <p class="header-subtitle">Get instant AI-powered analysis of your oral health</p>
+            </div>
+
+            <div class="feature-badges">
+              <span class="feature-badge">96% Accuracy</span>
+              <span class="feature-badge">40+ Conditions</span>
+              <span class="feature-badge">3 Seconds</span>
+              <span class="feature-badge">FDA Certified</span>
+            </div>
+
+            <div class="how-it-works">
+              <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 16px; color: var(--text-dark);">How it works</h3>
+              
+              <div class="step-card">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <div class="step-title">Take a Photo</div>
+                  <div class="step-desc">Capture a clear photo of your teeth using your camera</div>
+                </div>
+              </div>
+
+              <div class="step-card">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <div class="step-title">AI Analysis</div>
+                  <div class="step-desc">Our AI scans for 40+ oral conditions in 3 seconds</div>
+                </div>
+              </div>
+
+              <div class="step-card">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <div class="step-title">Get Results</div>
+                  <div class="step-desc">Receive detailed health score and recommendations</div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('scan-result')">Start AI Scan</button>
+          </div>
+        </div>
+
+        <!-- ==================== FLOW B: SCAN RESULT ==================== -->
+        <div class="screen-view" id="scan-result">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('scan-intro')">←</button>
+            <div class="page-title">Scan Results</div>
+          </div>
+
+          <div class="screen-content" style="padding: 24px 20px 100px;">
+            <div style="background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 24px; padding: 32px; text-align: center; color: #fff; margin-bottom: 24px;">
+              <div style="font-size: 56px; font-weight: 800; margin-bottom: 8px;">87</div>
+              <div style="font-size: 14px; opacity: 0.9; margin-bottom: 4px;">Health Score</div>
+              <div style="font-size: 18px; font-weight: 800;">Good Condition</div>
+            </div>
+
+            <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 14px; color: var(--text-dark);">Detected Conditions (2)</h3>
+
+            <div style="background: #fff; border: 2px solid #fbbf24; border-radius: 16px; padding: 18px; margin-bottom: 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h4 style="font-size: 15px; font-weight: 800; color: var(--text-dark);">Minor Plaque Buildup</h4>
+                <span style="background: #fef3c7; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; color: #d97706;">78% Confidence</span>
+              </div>
+              <p style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">Detected accumulation near gum line on lower front teeth</p>
+              <div style="font-size: 13px; color: var(--text-dark); font-weight: 700;">✓ Schedule cleaning within 2 weeks</div>
+            </div>
+
+            <div style="background: #fff; border: 2px solid #cbd5e1; border-radius: 16px; padding: 18px; margin-bottom: 24px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h4 style="font-size: 15px; font-weight: 800; color: var(--text-dark);">Slight Discoloration</h4>
+                <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; color: var(--text-light);">65% Confidence</span>
+              </div>
+              <p style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">Mild yellowing on upper front teeth surface</p>
+              <div style="font-size: 13px; color: var(--text-dark); font-weight: 700;">✓ Consider whitening treatment</div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('doctor-list')">Book Professional Checkup</button>
+            <button class="btn-secondary" style="margin-top: 12px;" onclick="navigateTo('home')">Scan Again</button>
+          </div>
+        </div>
+
+
+
+         <!-- ==================== SMILE SIMULATOR ==================== -->
+        <div class="screen-view" id="smile-simulator">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <div class="page-title">Smile Simulator</div>
+            <button class="back-btn" style="background: transparent;">ℹ️</button>
+          </div>
+
+          <div class="screen-content simulator-screen">
+            <div class="upload-area">
+              <div class="upload-icon">📸</div>
+              <div class="upload-title">Upload Your Photo</div>
+              <div class="upload-subtitle">Take or upload a close-up smile photo</div>
+            </div>
+
+            <div class="section-title">Select Treatment</div>
+
+            <div class="treatment-options">
+              <div class="option-card selected">
+                
+                <div class="option-content">
+                  <h3>Teeth Whitening</h3>
+                  <p>Professional-grade whitening (2-3 shades lighter)</p>
+                </div>
+              </div>
+
+              <div class="option-card" onclick="goto('Smile_Transformation.html')">
+                
+                <div class="option-content">
+                  <h3>Porcelain Veneers</h3>
+                  <p>Complete smile transformation</p>
+                </div>
+              </div>
+
+              <div class="option-card" onclick="goto('Orthodontics_Braces.html')">
+                
+                <div class="option-content">
+                  <h3>Orthodontics (Braces)</h3>
+                  <p>Straighten teeth alignment</p>
+                </div>
+              </div>
+
+              <div class="option-card">
+                
+                <div class="option-content">
+                  <h3>Invisalign</h3>
+                  <p>Clear aligner treatment</p>
+                </div>
+              </div>
+
+              <div class="option-card" onclick="goto('Bonding.html')">
+                
+                <div class="option-content">
+                  <h3>Dental Bonding</h3>
+                  <p>Fix chips and gaps</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ==================== COST ESTIMATOR ==================== -->
+        <div class="screen-view" id="cost-estimator">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <div class="page-title">Cost Estimator</div>
+            <button class="back-btn" style="background: transparent;">💡</button>
+          </div>
+
+          <div class="screen-content estimator-screen">
+            <div class="section-title">Select Service</div>
+
+            <div class="service-selector">
+              <div class="service-card selected">
+                <div class="service-info">
+                  <div class="service-name">Teeth Cleaning</div>
+                  <div class="service-duration">45-60 minutes</div>
+                </div>
+                <div class="service-price">AED 250</div>
+              </div>
+
+              <div class="service-card">
+                <div class="service-info">
+                  <div class="service-name">Teeth Whitening</div>
+                  <div class="service-duration">60-90 minutes</div>
+                </div>
+                <div class="service-price">AED 1,500</div>
+              </div>
+
+              <div class="service-card">
+                <div class="service-info">
+                  <div class="service-name">Dental Filling</div>
+                  <div class="service-duration">30-45 minutes</div>
+                </div>
+                <div class="service-price">AED 400</div>
+              </div>
+
+              <div class="service-card">
+                <div class="service-info">
+                  <div class="service-name">Porcelain Veneers (per tooth)</div>
+                  <div class="service-duration">2-3 visits</div>
+                </div>
+                <div class="service-price">AED 2,500</div>
+              </div>
+
+              <div class="service-card">
+                <div class="service-info">
+                  <div class="service-name">Root Canal Treatment</div>
+                  <div class="service-duration">90-120 minutes</div>
+                </div>
+                <div class="service-price">AED 1,800</div>
+              </div>
+            </div>
+
+            <div class="insurance-section">
+              <div class="insurance-header">Insurance Coverage</div>
+              
+              <div class="insurance-toggle">
+                <div class="toggle-label">Have Insurance?</div>
+                <div class="toggle-switch active"></div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Coverage Percentage</label>
+                <input type="number" class="coverage-input" value="40" placeholder="Enter %">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Insurance Provider</label>
+                <select class="coverage-input">
+                  <option>DHA Insurance</option>
+                  <option>ADNIC</option>
+                  <option>AXA</option>
+                  <option>Oman Insurance</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- <div class="cost-breakdown">
+              <div class="breakdown-title">Cost Breakdown</div>
+              
+              <div class="breakdown-row">
+                <div class="breakdown-label">Base Price</div>
+                <div class="breakdown-value">AED 250</div>
+              </div>
+
+              <div class="breakdown-row">
+                <div class="breakdown-label">Insurance Coverage (40%)</div>
+                <div class="breakdown-value">- AED 100</div>
+              </div>
+
+              <div class="breakdown-row">
+                <div class="breakdown-label">Member Discount (5%)</div>
+                <div class="breakdown-value">- AED 7.50</div>
+              </div>
+
+              <div class="breakdown-row">
+                <div class="breakdown-label">Your Total</div>
+                <div class="breakdown-value">AED 142.50</div>
+              </div>
+            </div> -->
+
+            <div class="payment-plans">
+              <div class="insurance-header" style="margin-bottom: 16px;">Payment Options</div>
+
+              <div class="plan-option selected">
+                <div class="plan-title">💳 Pay in Full</div>
+                <div class="plan-details">One-time payment of AED 142.50</div>
+              </div>
+
+              <div class="plan-option">
+                <div class="plan-title">📅 3-Month Plan</div>
+                <div class="plan-details">AED 47.50 × 3 months (0% interest)</div>
+              </div>
+
+              <div class="plan-option">
+                <div class="plan-title">📅 6-Month Plan</div>
+                <div class="plan-details">AED 23.75 × 6 months (0% interest)</div>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="goto('Book_NewAppointment.html')">Book Appointment</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav-helper" id="navHelper">Click anywhere to navigate</div>
+
+<script>
+let currentScreen = 'home';
+const history = [];
+
+// Auto-navigate from splash to login
+setTimeout(() => {
+  if (currentScreen === 'home') {
+    navigateTo('login');
+  }
+}, 3000);
+
+function navigateTo(screenId) {
+  const current = document.getElementById(currentScreen);
+  const next = document.getElementById(screenId);
+  
+  if (!next) {
+    console.error('Screen not found:', screenId);
+    return;
+  }
+  
+  // Add current to history
+  history.push(currentScreen);
+  
+  // Remove active class from current
+  current.classList.remove('active');
+  current.classList.add('prev');
+  
+  // Add active class to next
+  next.classList.remove('prev');
+  next.classList.add('active');
+  
+  // Update current screen
+  currentScreen = screenId;
+  
+  // Scroll to top
+  const content = next.querySelector('.screen-content');
+  if (content) {
+    content.scrollTop = 0;
+  }
+  
+  // Clean up prev class after animation
+  setTimeout(() => {
+    current.classList.remove('prev');
+  }, 400);
+}
+
+function goBack() {
+  if (history.length > 0) {
+    const prevScreen = history.pop();
+    navigateTo(prevScreen);
+  }
+}
+
+  function goto(page){
+    location.href = "./" + page;
+  }
+// Show helper on load
+window.addEventListener('load', () => {
+  const helper = document.getElementById('navHelper');
+  helper.style.display = 'block';
+  setTimeout(() => {
+    helper.style.display = 'none';
+  }, 3000);
+});
+</script>
+
+<script>
+const cards = document.querySelectorAll('.option-card');
+
+cards.forEach(card => {
+  card.addEventListener('mouseenter', () => {
+    // Remove selected from current
+    cards.forEach(c => c.classList.remove('selected'));
+    // Add selected to hovered card
+    card.classList.add('selected');
+  });
+
+  card.addEventListener('mouseleave', () => {
+    // Optional: reset selected to default on mouse leave
+    cards[0].classList.add('selected'); // assuming first is default
+  });
+});
+</script>
+
+</body>
+</html>

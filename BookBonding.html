@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Book Bonding | DentalCare</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --primary:        #0f6e56;
+  --primary-light:  #1d9e75;
+  --primary-pale:   #e8f8f2;
+  --primary-mid:    #d1fae5;
+  --rose:           #c47b6e;
+  --rose-light:     #d8967a;
+  --rose-dark:      #8b4a3e;
+  --rose-pale:      #fdf4f0;
+  --rose-mid:       #f7d8cc;
+  --porcelain:      #f9f4ee;
+  --cream:          #fefcf8;
+  --ivory:          #faf7f1;
+  --taupe:          #8a7a70;
+  --taupe-light:    #b5a89e;
+  --text-dark:      #1a1410;
+  --text-mid:       #3d3028;
+  --text-light:     #7a6d65;
+  --border:         #e8dfd8;
+  --border-soft:    #f3ede8;
+  --bg:             #f6f1ec;
+  --card:           #ffffff;
+  --shadow-sm:      0 2px 12px rgba(26,20,16,0.07);
+  --shadow-md:      0 8px 28px rgba(26,20,16,0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #e8ddd6 0%, #d6c9bf 100%);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container { max-width: 420px; width: 100%; }
+
+.phone {
+  width: 100%; max-width: 390px; height: 844px;
+  background: #ddd0c8; border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(26,20,16,0.22),
+              0 0 0 1px rgba(255,255,255,0.65),
+              inset 0 0 0 1px rgba(255,255,255,0.35);
+  margin: 0 auto; position: relative;
+}
+.phone::before {
+  content: '';
+  position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 150px; height: 30px;
+  background: #ccc0b8;
+  border-radius: 0 0 20px 20px; z-index: 100;
+}
+
+.screen {
+  width: 100%; height: 100%;
+  background: var(--bg); border-radius: 35px;
+  overflow: hidden; display: flex; flex-direction: column;
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.85);
+}
+
+/* ── STATUS BAR ── */
+.status-bar {
+  height: 44px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; background: var(--cream);
+  border-bottom: 1px solid var(--border-soft);
+}
+.status-time { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+
+/* ── SCREENS WRAPPER ── */
+.screens-wrapper { flex: 1; position: relative; overflow: hidden; }
+
+.screen-view {
+  position: absolute; inset: 0;
+  display: none; flex-direction: column;
+  opacity: 0; transform: translateX(100%);
+  transition: all 0.38s cubic-bezier(0.4,0,0.2,1);
+}
+.screen-view.active { display: flex; opacity: 1; transform: translateX(0); }
+.screen-view.prev   { opacity: 0; transform: translateX(-28px); }
+
+.scroll-body {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  background: var(--bg);
+}
+.scroll-body::-webkit-scrollbar { width: 3px; }
+.scroll-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── TOP NAV ── */
+.top-nav {
+  padding: 10px 20px 14px;
+  display: flex; align-items: center; gap: 12px;
+  background: var(--cream); border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0;
+}
+.back-btn {
+  width: 36px; height: 36px; border-radius: 12px;
+  background: var(--border-soft); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer; color: var(--text-dark); flex-shrink: 0;
+  transition: all 0.15s;
+}
+.back-btn:hover { background: var(--rose-pale); border-color: var(--rose); }
+.page-title {
+  font-family: 'Cormorant Garamond',serif;
+  font-size: 22px; font-weight: 600; color: var(--text-dark);
+  letter-spacing: -0.01em; flex: 1;
+}
+
+/* ── STEP INDICATOR ── */
+.stepper {
+  background: var(--cream); border-bottom: 1px solid var(--border-soft);
+  padding: 14px 20px; flex-shrink: 0;
+  display: flex; align-items: center;
+}
+.step-node {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; flex-shrink: 0;
+  border: 2px solid var(--border);
+  background: var(--border-soft); color: var(--text-light);
+  transition: all 0.3s;
+}
+.step-node.active { background: var(--rose); border-color: var(--rose); color: #fff; box-shadow: 0 4px 12px rgba(196,123,110,0.3); }
+.step-node.done   { background: var(--rose-pale); border-color: var(--rose); color: var(--rose-dark); }
+.step-connector   { flex: 1; height: 2px; background: var(--border); margin: 0 6px; transition: background 0.3s; }
+.step-connector.done { background: var(--rose); }
+.step-lbl {
+  font-family: 'DM Mono',monospace;
+  font-size: 9px; font-weight: 500; color: var(--text-light);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+
+/* ── SUMMARY HERO CARD ── */
+.summary-hero {
+  margin: 16px 16px 0;
+  background: linear-gradient(135deg, var(--rose) 0%, var(--rose-light) 100%);
+  border-radius: 22px; padding: 18px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 10px 28px rgba(196,123,110,0.28);
+  flex-shrink: 0;
+}
+.summary-hero::before {
+  content: '';
+  position: absolute; top: -55px; right: -40px;
+  width: 150px; height: 150px; border-radius: 50%;
+  background: rgba(255,255,255,0.09);
+}
+.summary-hero::after {
+  content: '';
+  position: absolute; bottom: -45px; left: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+.sh-top {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+  position: relative; z-index: 1;
+}
+.sh-icon {
+  width: 48px; height: 48px; border-radius: 15px;
+  background: rgba(255,255,255,0.22); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+.sh-title {
+  font-family: 'Cormorant Garamond',serif;
+  font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 4px; line-height: 1.1;
+}
+.sh-sub { font-size: 12px; color: rgba(255,255,255,0.78); font-weight: 600; }
+.sh-pills {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  position: relative; z-index: 1;
+}
+.sh-pill {
+  padding: 5px 12px; border-radius: 20px;
+  background: rgba(255,255,255,0.18); backdrop-filter: blur(4px);
+  border: 1px solid rgba(255,255,255,0.2);
+  font-size: 11px; font-weight: 800; color: #fff;
+}
+
+/* ── SECTION LABEL ── */
+.sect-lbl {
+  font-family: 'Cormorant Garamond',serif;
+  font-size: 18px; font-weight: 600; color: var(--text-dark);
+  margin: 18px 0 10px; letter-spacing: -0.01em;
+  display: flex; align-items: center; gap: 8px;
+}
+.sect-lbl::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── DOCTOR CARDS ── */
+.doc-list { display: flex; flex-direction: column; gap: 10px; }
+
+.doc-card {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 20px; padding: 16px;
+  cursor: pointer; transition: all 0.2s;
+  position: relative; overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.doc-card::before {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
+  border-radius: 20px 0 0 20px;
+  background: linear-gradient(135deg, var(--rose), var(--rose-light));
+  opacity: 0; transition: opacity 0.2s;
+}
+.doc-card.selected {
+  border-color: var(--rose);
+  background: linear-gradient(135deg, #fdf8f5, #fff);
+  box-shadow: 0 6px 20px rgba(196,123,110,0.14);
+}
+.doc-card.selected::before { opacity: 1; }
+.doc-card:active { transform: scale(0.988); }
+
+.doc-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.doc-av {
+  width: 50px; height: 50px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond',serif; font-size: 18px; font-weight: 700;
+  color: #fff; flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.doc-name {
+  font-family: 'Cormorant Garamond',serif;
+  font-size: 16px; font-weight: 700; color: var(--text-dark); margin-bottom: 3px;
+}
+.doc-spec  { font-size: 12px; color: var(--text-light); font-weight: 600; margin-bottom: 7px; }
+.doc-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.doc-stat  { font-size: 12px; font-weight: 700; color: var(--text-mid); display: flex; align-items: center; gap: 3px; }
+.rec-tag {
+  margin-left: auto; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--rose), var(--rose-light));
+  color: #fff; font-size: 9px; font-weight: 800;
+  padding: 4px 9px; border-radius: 20px;
+  box-shadow: 0 3px 10px rgba(196,123,110,0.3);
+}
+.slot-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+.slot-chip {
+  padding: 5px 11px; border-radius: 10px;
+  font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.15s;
+}
+.chip-green    { background: var(--primary-pale); color: var(--primary); border: 1.5px solid var(--primary-mid); }
+.chip-amber    { background: #fef9ec; color: #92400e; border: 1.5px solid #fcd34d; }
+.chip-selected { background: var(--rose); color: #fff; border-color: var(--rose); }
+.chip-grey     { background: var(--border-soft); color: #d1c7c0; cursor: not-allowed; text-decoration: line-through; border: 1.5px solid var(--border-soft); }
+.doc-note      { font-size: 11px; color: var(--text-light); font-weight: 700; }
+
+.radio-ring {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--border); flex-shrink: 0; margin-left: auto;
+  display: flex; align-items: center; justify-content: center; transition: all 0.18s;
+}
+.doc-card.selected .radio-ring { border-color: var(--rose); background: var(--rose); }
+.doc-card.selected .radio-ring::after { content:''; width:8px; height:8px; border-radius:50%; background:#fff; }
+
+/* ── CALENDAR ── */
+.cal-card {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 20px; padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.cal-hdr {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+}
+.cal-month {
+  font-family: 'Cormorant Garamond',serif;
+  font-size: 18px; font-weight: 700; color: var(--text-dark); letter-spacing: -0.01em;
+}
+.cal-arrow {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: var(--border-soft); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; cursor: pointer; color: var(--text-mid);
+  transition: all 0.15s;
+}
+.cal-arrow:hover { background: var(--rose-pale); border-color: var(--rose); color: var(--rose); }
+.cal-weekdays {
+  display: grid; grid-template-columns: repeat(7,1fr); margin-bottom: 6px;
+}
+.cal-wd {
+  text-align: center; font-family: 'DM Mono',monospace;
+  font-size: 9px; font-weight: 500; color: var(--taupe-light);
+  text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 0;
+}
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+.cal-day {
+  aspect-ratio: 1; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: var(--text-mid);
+  cursor: pointer; transition: all 0.15s; position: relative;
+}
+.cal-day:hover:not(.disabled):not(.active):not(.empty) {
+  background: var(--rose-pale); color: var(--rose-dark);
+}
+.cal-day.today { color: var(--rose); font-weight: 800; }
+.cal-day.today::after {
+  content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px; border-radius: 50%; background: var(--rose);
+}
+.cal-day.active {
+  background: var(--rose); color: #fff; font-weight: 800; border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(196,123,110,0.3);
+}
+.cal-day.has-slot::before {
+  content: ''; position: absolute; top: 3px; right: 3px;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--rose-light); opacity: 0.7;
+}
+.cal-day.active.has-slot::before { background: rgba(255,255,255,0.55); }
+.cal-day.disabled { color: #d8cfc8; cursor: not-allowed; }
+.cal-day.empty { cursor: default; }
+
+/* ── TIME SLOTS ── */
+.tg-lbl {
+  font-size: 12px; font-weight: 700; color: var(--text-light);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.time-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px; }
+.time-pill {
+  padding: 12px 6px; border-radius: 12px;
+  border: 2px solid var(--border); background: var(--card);
+  font-size: 12px; font-weight: 800; color: var(--text-dark);
+  text-align: center; cursor: pointer; transition: all 0.15s;
+  font-family: 'DM Mono',monospace;
+  box-shadow: var(--shadow-sm);
+}
+.time-pill:hover:not(.unavail) { border-color: var(--rose); background: var(--rose-pale); color: var(--rose-dark); }
+.time-pill.picked { background: var(--rose); border-color: var(--rose); color: #fff; box-shadow: 0 4px 14px rgba(196,123,110,0.3); }
+.time-pill.unavail { background: var(--border-soft); color: #d1c7c0; cursor: not-allowed; text-decoration: line-through; box-shadow: none; }
+
+/* ── DOCTOR MINI ── */
+.doc-mini {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 16px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.confirmed-pill {
+  font-size: 10px; font-weight: 800; color: var(--primary);
+  background: var(--primary-pale); padding: 3px 10px; border-radius: 20px;
+}
+
+/* ── TREATMENT SUMMARY ── */
+.treatment-summary {
+  background: var(--rose-pale); border: 2px solid var(--rose-mid);
+  border-radius: 20px; padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.ts-title {
+  font-family: 'Cormorant Garamond',serif;
+  font-size: 16px; font-weight: 700; color: var(--text-dark);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.ts-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 12px; margin-bottom: 8px;
+  box-shadow: 0 1px 4px rgba(26,20,16,0.04);
+}
+.ts-row:last-child { margin-bottom: 0; }
+.ts-icon { font-size: 18px; flex-shrink: 0; }
+.ts-label { font-size: 13px; font-weight: 700; color: var(--text-dark); flex: 1; }
+.ts-tag {
+  font-family: 'DM Mono',monospace; font-size: 10px; font-weight: 500;
+  padding: 3px 10px; border-radius: 20px; flex-shrink: 0;
+}
+.tag-rose   { background: var(--rose-pale); color: var(--rose-dark); border: 1.5px solid var(--rose-mid); }
+.tag-green  { background: var(--primary-pale); color: var(--primary); border: 1.5px solid var(--primary-mid); }
+
+/* ── BOOKING SUMMARY CARD ── */
+.booking-card {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 20px; padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.bc-title {
+  font-family: 'Cormorant Garamond',serif;
+  font-size: 17px; font-weight: 700; color: var(--text-dark);
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1.5px solid var(--border-soft);
+}
+.bc-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--border-soft);
+}
+.bc-row:last-child { border-bottom: none; padding-bottom: 0; }
+.bc-key { font-size: 12px; font-weight: 700; color: var(--text-light); display: flex; align-items: center; gap: 6px; }
+.bc-val { font-size: 13px; font-weight: 800; color: var(--text-dark); text-align: right; }
+.bc-val.green  { color: var(--primary); }
+.bc-val.rose   { color: var(--rose-dark); }
+.bc-val.amber  { color: #92400e; }
+.cost-hr { border: none; border-top: 2px dashed var(--border-soft); margin: 10px 0; }
+.bc-total-key { font-family: 'Cormorant Garamond',serif; font-size: 18px; font-weight: 700; color: var(--text-dark); font-style: italic; }
+.bc-total-val { font-family: 'Cormorant Garamond',serif; font-size: 24px; font-weight: 700; color: var(--primary); font-style: italic; }
+
+/* ── NOTES ── */
+.notes-wrap {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.notes-wrap textarea {
+  width: 100%; padding: 14px 16px; background: transparent;
+  border: none; outline: none; resize: none;
+  font-size: 13px; font-family: 'Plus Jakarta Sans',sans-serif;
+  color: var(--text-dark); line-height: 1.65;
+}
+.notes-wrap textarea::placeholder { color: var(--taupe-light); }
+
+/* ── TOGGLES ── */
+.notif-card {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.notif-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px; border-bottom: 1px solid var(--border-soft);
+}
+.notif-row:last-child { border-bottom: none; }
+.notif-lbl { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+.notif-sub { font-size: 11px; color: var(--text-light); font-weight: 600; margin-top: 2px; }
+.tog {
+  width: 46px; height: 26px; border-radius: 13px;
+  background: var(--border); position: relative;
+  cursor: pointer; transition: background 0.25s; flex-shrink: 0;
+}
+.tog.on { background: var(--rose); }
+.tog::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  transition: left 0.25s;
+}
+.tog.on::after { left: 23px; }
+
+/* ── CANCEL POLICY ── */
+.cancel-policy {
+  background: #fef9ec; border: 2px solid #fde68a;
+  border-radius: 16px; padding: 14px 16px;
+}
+.cp-title { font-size: 12px; font-weight: 800; color: #92400e; margin-bottom: 5px; }
+.cp-text  { font-size: 12px; color: #b45309; line-height: 1.6; font-weight: 600; }
+
+/* ── PREP TIPS ── */
+.prep-card {
+  background: var(--porcelain); border: 2px solid var(--border-soft);
+  border-radius: 20px; padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.prep-title {
+  font-family: 'Cormorant Garamond',serif;
+  font-size: 16px; font-weight: 700; color: var(--text-dark); margin-bottom: 12px;
+}
+.prep-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 12px; background: var(--card);
+  border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 8px;
+}
+.prep-item:last-child { margin-bottom: 0; }
+.prep-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose), var(--rose-light));
+  color: #fff; font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+.prep-text { font-size: 12px; color: var(--text-mid); font-weight: 600; line-height: 1.55; }
+
+/* ── SUCCESS SCREEN ── */
+.success-wrap {
+  display: flex; flex-direction: column;
+  align-items: center; text-align: center;
+  height: 100%; overflow-y: auto;
+  padding: 36px 24px 32px; background: var(--bg);
+}
+.success-burst {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose), var(--rose-light));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 46px; margin-bottom: 24px;
+  box-shadow: 0 16px 48px rgba(196,123,110,0.32);
+  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn { from{transform:scale(0.3);opacity:0;} to{transform:scale(1);opacity:1;} }
+.success-title {
+  font-family: 'Cormorant Garamond',serif;
+  font-size: 30px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; line-height: 1.1;
+}
+.success-sub {
+  font-size: 14px; color: var(--text-light); line-height: 1.65;
+  margin-bottom: 28px; max-width: 280px; font-weight: 600;
+}
+.success-ref {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 18px; padding: 16px 28px; margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.ref-lbl {
+  font-family: 'DM Mono',monospace; font-size: 9px; font-weight: 500;
+  color: var(--text-light); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px;
+}
+.ref-num {
+  font-family: 'Cormorant Garamond',serif;
+  font-size: 24px; font-weight: 700; color: var(--rose); letter-spacing: 0.04em;
+}
+.sim-linked {
+  background: var(--rose-pale); border: 2px solid var(--rose-mid);
+  border-radius: 18px; padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; margin-bottom: 20px; text-align: left;
+}
+.sl-title { font-size: 13px; font-weight: 800; color: var(--rose-dark); margin-bottom: 3px; }
+.sl-sub   { font-size: 11px; color: var(--taupe); font-weight: 600; line-height: 1.5; }
+.quick-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  width: 100%; margin-bottom: 20px;
+}
+.quick-tile {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 16px; padding: 14px; text-align: center; cursor: pointer;
+  box-shadow: var(--shadow-sm); transition: border-color 0.18s;
+}
+.quick-tile:hover { border-color: var(--rose); }
+.qt-icon  { font-size: 24px; margin-bottom: 7px; }
+.qt-label { font-size: 12px; font-weight: 800; color: var(--text-dark); }
+
+/* ── CTA BARS ── */
+.cta-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 14px 20px 24px;
+  background: linear-gradient(to top, var(--bg) 68%, transparent);
+  z-index: 30; display: flex; gap: 10px;
+}
+.btn-rose {
+  flex: 2; padding: 18px;
+  background: linear-gradient(135deg, var(--rose), var(--rose-light));
+  border: none; border-radius: 16px; color: #fff;
+  font-size: 15px; font-weight: 800; font-family: 'Plus Jakarta Sans',sans-serif;
+  cursor: pointer; box-shadow: 0 8px 24px rgba(196,123,110,0.32);
+  transition: transform 0.15s;
+}
+.btn-rose:active { transform: scale(0.98); }
+.btn-outline {
+  flex: 1; padding: 18px;
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 16px; color: var(--text-dark);
+  font-size: 15px; font-weight: 800; font-family: 'Plus Jakarta Sans',sans-serif;
+  cursor: pointer;
+}
+.btn-rose-full {
+  width: 100%; padding: 18px;
+  background: linear-gradient(135deg, var(--rose), var(--rose-light));
+  border: none; border-radius: 16px; color: #fff;
+  font-size: 15px; font-weight: 800; font-family: 'Plus Jakarta Sans',sans-serif;
+  cursor: pointer; box-shadow: 0 8px 24px rgba(196,123,110,0.3);
+}
+
+.pad { padding: 0 16px; }
+.bottom-pad { height: 95px; flex-shrink: 0; }
+
+@media (max-width:480px) { body{padding:20px 10px;} .phone{max-width:100%;} }
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div style="font-size:16px;">📶 🔋</div>
+      </div>
+
+      <div class="screens-wrapper">
+
+        <!-- ═══════════════════════════════════
+             SCREEN 1 — SPECIALIST SELECTION
+        ═══════════════════════════════════ -->
+        <div class="screen-view active" id="s1">
+
+          <div class="top-nav" onclick="goto('Bonding.html')">
+            <button class="back-btn">←</button>
+            <div class="page-title">Book Bonding</div>
+          </div>
+
+          <div class="stepper">
+            <div class="step-node active">1</div>
+            <div class="step-connector"></div>
+            <div class="step-node">2</div>
+            <div class="step-connector"></div>
+            <div class="step-node">3</div>
+          </div>
+
+          <div class="scroll-body">
+            <div class="pad">
+
+              <!-- Summary hero -->
+              <div class="summary-hero">
+                <div class="sh-top">
+                  <div class="sh-icon">🪨</div>
+                  <div style="flex:1;">
+                    <div class="sh-title">Composite Bonding</div>
+                    <div class="sh-sub">4 teeth selected · Natural shade · From Smile Simulator</div>
+                  </div>
+                </div>
+                <div class="sh-pills">
+                  <div class="sh-pill">🦷 4 Teeth</div>
+                  <div class="sh-pill">⏱ ~4 hrs total</div>
+                  <div class="sh-pill">🎨 Natural Shade</div>
+                </div>
+              </div>
+
+              <div class="sect-lbl">Choose Specialist</div>
+
+              <div class="doc-list">
+
+                <!-- Doctor 1 — SELECTED -->
+                <div class="doc-card selected" onclick="selectDoc(this)">
+                  <div class="doc-top">
+                    <div class="doc-av" style="background:linear-gradient(135deg,#c47b6e,#d8967a);">NK</div>
+                    <div style="flex:1;min-width:0;">
+                      <div class="doc-name">Dr. Nadia Khalil</div>
+                      <div class="doc-spec">Cosmetic & Bonding Specialist · BDS, Dip Cosm · 12 yrs</div>
+                      <div class="doc-stats">
+                        <div class="doc-stat">⭐ 4.9 <span style="color:var(--text-light);font-weight:600;">(248)</span></div>
+                        <div class="doc-stat">🏥 JBR Clinic</div>
+                      </div>
+                    </div>
+                    <div class="rec-tag">🤖 Best Match</div>
+                  </div>
+                  <div class="slot-chips">
+                    <div class="slot-chip chip-green chip-selected">Today 11:00</div>
+                    <div class="slot-chip chip-green">Today 3:30</div>
+                    <div class="slot-chip chip-amber">Thu 10:00</div>
+                  </div>
+                  <div style="display:flex;align-items:center;">
+                    <div class="doc-note">200+ bonding cases · Composite expert</div>
+                    <div class="radio-ring"></div>
+                  </div>
+                </div>
+
+                <!-- Doctor 2 -->
+                <div class="doc-card" onclick="selectDoc(this)">
+                  <div class="doc-top">
+                    <div class="doc-av" style="background:linear-gradient(135deg,#0f6e56,#1d9e75);">SA</div>
+                    <div style="flex:1;min-width:0;">
+                      <div class="doc-name">Dr. Sarah Al-Mansoori</div>
+                      <div class="doc-spec">General Dentist · BDS, MSc · 8 yrs exp</div>
+                      <div class="doc-stats">
+                        <div class="doc-stat">⭐ 4.8 <span style="color:var(--text-light);font-weight:600;">(312)</span></div>
+                        <div class="doc-stat">🏥 Dubai Marina</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="slot-chips">
+                    <div class="slot-chip chip-amber">Fri 1:00 PM</div>
+                    <div class="slot-chip chip-amber">Sat 9:30 AM</div>
+                    <div class="slot-chip chip-grey">Mon — Full</div>
+                  </div>
+                  <div style="display:flex;align-items:center;">
+                    <div class="doc-note">Restorative & cosmetic bonding</div>
+                    <div class="radio-ring"></div>
+                  </div>
+                </div>
+
+                <!-- Doctor 3 -->
+                <div class="doc-card" onclick="selectDoc(this)">
+                  <div class="doc-top">
+                    <div class="doc-av" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);">RM</div>
+                    <div style="flex:1;min-width:0;">
+                      <div class="doc-name">Dr. Rami Mustafa</div>
+                      <div class="doc-spec">Aesthetic Dentist · BDS, MOrth · 6 yrs exp</div>
+                      <div class="doc-stats">
+                        <div class="doc-stat">⭐ 4.7 <span style="color:var(--text-light);font-weight:600;">(89)</span></div>
+                        <div class="doc-stat">🏥 Business Bay</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="slot-chips">
+                    <div class="slot-chip chip-green">Tomorrow 10:00</div>
+                    <div class="slot-chip chip-amber">Thu 2:00 PM</div>
+                  </div>
+                  <div style="display:flex;align-items:center;">
+                    <div class="doc-note">Smile design & bonding cases</div>
+                    <div class="radio-ring"></div>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="bottom-pad"></div>
+            </div>
+          </div>
+
+          <div class="cta-bar">
+            <button class="btn-outline">← Back</button>
+            <button class="btn-rose" onclick="goTo('s2')">Choose Date & Time →</button>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════
+             SCREEN 2 — DATE & TIME
+        ═══════════════════════════════════ -->
+        <div class="screen-view" id="s2">
+
+          <div class="top-nav">
+            <button class="back-btn" onclick="goTo('s1')">←</button>
+            <div class="page-title">Date & Time</div>
+          </div>
+
+          <div class="stepper">
+            <div class="step-node done">✓</div>
+            <div class="step-connector done"></div>
+            <div class="step-node active">2</div>
+            <div class="step-connector"></div>
+            <div class="step-node">3</div>
+          </div>
+
+          <div class="scroll-body">
+            <div class="pad">
+
+              <!-- Doctor mini -->
+              <div style="margin-top:14px;">
+                <div class="doc-mini">
+                  <div class="doc-av" style="background:linear-gradient(135deg,#c47b6e,#d8967a);width:42px;height:42px;font-size:15px;">NK</div>
+                  <div style="flex:1;">
+                    <div style="font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;color:var(--text-dark);">Dr. Nadia Khalil</div>
+                    <div style="font-size:11px;color:var(--text-light);font-weight:600;">Cosmetic Specialist · JBR Clinic</div>
+                  </div>
+                  <div class="confirmed-pill">✓ Selected</div>
+                </div>
+              </div>
+
+              <div class="sect-lbl">Select Date</div>
+
+              <!-- Calendar -->
+              <div class="cal-card">
+                <div class="cal-hdr">
+                  <button class="cal-arrow">‹</button>
+                  <div class="cal-month">May 2026</div>
+                  <button class="cal-arrow">›</button>
+                </div>
+                <div class="cal-weekdays">
+                  <div class="cal-wd">Su</div><div class="cal-wd">Mo</div>
+                  <div class="cal-wd">Tu</div><div class="cal-wd">We</div>
+                  <div class="cal-wd">Th</div><div class="cal-wd">Fr</div>
+                  <div class="cal-wd">Sa</div>
+                </div>
+                <div class="cal-grid">
+                  <div class="cal-day empty"></div><div class="cal-day empty"></div>
+                  <div class="cal-day empty"></div><div class="cal-day empty"></div>
+                  <div class="cal-day today has-slot" onclick="pickDay(this)">1</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">2</div>
+                  <div class="cal-day disabled">3</div>
+                  <div class="cal-day disabled">4</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">5</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">6</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">7</div>
+                  <div class="cal-day active has-slot" onclick="pickDay(this)">8</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">9</div>
+                  <div class="cal-day disabled">10</div>
+                  <div class="cal-day disabled">11</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">12</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">13</div>
+                  <div class="cal-day" onclick="pickDay(this)">14</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">15</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">16</div>
+                  <div class="cal-day disabled">17</div>
+                  <div class="cal-day disabled">18</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">19</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">20</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">21</div>
+                  <div class="cal-day" onclick="pickDay(this)">22</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">23</div>
+                  <div class="cal-day disabled">24</div>
+                </div>
+              </div>
+
+              <div class="sect-lbl">Available Slots</div>
+
+              <!-- Note: bonding is long, so fewer slots -->
+              <div style="background:var(--rose-pale);border:1.5px solid var(--rose-mid);border-radius:12px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+                <span style="font-size:16px;">⏱</span>
+                <span style="font-size:12px;color:var(--rose-dark);font-weight:700;">Bonding sessions are 90 min/tooth. For 4 teeth, full-day slots are available.</span>
+              </div>
+
+              <div class="tg-lbl">🌅 Morning (Full Day)</div>
+              <div class="time-grid">
+                <div class="time-pill unavail">8:00 AM</div>
+                <div class="time-pill picked" onclick="pickTime(this)">9:00 AM</div>
+                <div class="time-pill" onclick="pickTime(this)">11:00 AM</div>
+              </div>
+              <div class="tg-lbl">☀️ Afternoon</div>
+              <div class="time-grid">
+                <div class="time-pill" onclick="pickTime(this)">12:00 PM</div>
+                <div class="time-pill unavail">1:30 PM</div>
+                <div class="time-pill" onclick="pickTime(this)">2:00 PM</div>
+              </div>
+
+              <!-- Legend -->
+              <div style="display:flex;gap:14px;margin-bottom:6px;">
+                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-light);font-weight:700;">
+                  <div style="width:10px;height:10px;border-radius:3px;background:var(--rose);"></div> Selected
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-light);font-weight:700;">
+                  <div style="width:10px;height:10px;border-radius:3px;background:var(--border-soft);border:1px solid var(--border);"></div> Unavailable
+                </div>
+              </div>
+
+              <div class="bottom-pad"></div>
+            </div>
+          </div>
+
+          <div class="cta-bar">
+            <button class="btn-outline" onclick="goTo('s1')">← Back</button>
+            <button class="btn-rose" onclick="goTo('s3')">Review Booking →</button>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════
+             SCREEN 3 — REVIEW & CONFIRM
+        ═══════════════════════════════════ -->
+        <div class="screen-view" id="s3">
+
+          <div class="top-nav">
+            <button class="back-btn" onclick="goTo('s2')">←</button>
+            <div class="page-title">Review & Confirm</div>
+          </div>
+
+          <div class="stepper">
+            <div class="step-node done">✓</div>
+            <div class="step-connector done"></div>
+            <div class="step-node done">✓</div>
+            <div class="step-connector done"></div>
+            <div class="step-node active">3</div>
+          </div>
+
+          <div class="scroll-body">
+            <div class="pad">
+
+              <!-- Treatment summary -->
+              <div style="margin-top:14px;">
+                <div class="treatment-summary">
+                  <div class="ts-title">🪨 Bonding Treatment Plan</div>
+                  <div class="ts-row">
+                    <div class="ts-icon">🦷</div>
+                    <div class="ts-label">Composite Bonding · 4 Teeth</div>
+                    <div class="ts-tag tag-rose">Cosmetic</div>
+                  </div>
+                  <div class="ts-row">
+                    <div class="ts-icon">🎨</div>
+                    <div class="ts-label">Shade: Natural</div>
+                    <div class="ts-tag tag-green">AI Matched</div>
+                  </div>
+                  <div class="ts-row">
+                    <div class="ts-icon">✨</div>
+                    <div class="ts-label">From Smile Simulator</div>
+                    <div class="ts-tag tag-rose">Linked</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Booking summary -->
+              <div class="sect-lbl">Booking Summary</div>
+              <div class="booking-card">
+                <div class="bc-title">📋 Appointment Details</div>
+                <div class="bc-row">
+                  <div class="bc-key">👩‍⚕️ Specialist</div>
+                  <div class="bc-val">Dr. Nadia Khalil</div>
+                </div>
+                <div class="bc-row">
+                  <div class="bc-key">🏥 Clinic</div>
+                  <div class="bc-val">JBR Clinic, Dubai</div>
+                </div>
+                <div class="bc-row">
+                  <div class="bc-key">📅 Date</div>
+                  <div class="bc-val">Thu, 8 May 2026</div>
+                </div>
+                <div class="bc-row">
+                  <div class="bc-key">🕙 Start Time</div>
+                  <div class="bc-val">9:00 AM</div>
+                </div>
+                <div class="bc-row">
+                  <div class="bc-key">⏱ Est. Duration</div>
+                  <div class="bc-val">~6 hours (4 teeth)</div>
+                </div>
+                <div class="bc-row">
+                  <div class="bc-key">📌 Arrive By</div>
+                  <div class="bc-val amber">8:45 AM</div>
+                </div>
+
+                <hr class="cost-hr">
+
+                <div class="bc-row">
+                  <div class="bc-key">🪨 Composite Bonding (×4)</div>
+                  <div class="bc-val">AED 2,400</div>
+                </div>
+                <div class="bc-row">
+                  <div class="bc-key">🎨 Custom Shade Matching</div>
+                  <div class="bc-val">AED 200</div>
+                </div>
+                <div class="bc-row">
+                  <div class="bc-key">🔬 Digital Smile Design</div>
+                  <div class="bc-val">AED 150</div>
+                </div>
+                <div class="bc-row">
+                  <div class="bc-key">🛡 DHA Insurance (30%)</div>
+                  <div class="bc-val green">− AED 825</div>
+                </div>
+
+                <hr class="cost-hr">
+
+                <div class="bc-row" style="border-bottom:none;padding-top:4px;">
+                  <div class="bc-total-key">You Pay</div>
+                  <div class="bc-total-val">AED 1,925</div>
+                </div>
+              </div>
+
+              <!-- Pre-appointment prep -->
+              <div class="sect-lbl">Pre-Appointment Prep</div>
+              <div class="prep-card">
+                <div class="prep-title">✅ Before Your Visit</div>
+                <div class="prep-item">
+                  <div class="prep-num">1</div>
+                  <div class="prep-text">Eat a full meal beforehand — bonding is a long session and you won't be able to eat during</div>
+                </div>
+                <div class="prep-item">
+                  <div class="prep-num">2</div>
+                  <div class="prep-text">Avoid coffee, tea, or red wine 24 hrs before — they can affect shade matching accuracy</div>
+                </div>
+                <div class="prep-item">
+                  <div class="prep-num">3</div>
+                  <div class="prep-text">Bring your Emirates ID and insurance card for DHA processing</div>
+                </div>
+                <div class="prep-item">
+                  <div class="prep-num">4</div>
+                  <div class="prep-text">Arrange transport — local anaesthetic may be used; avoid driving immediately after</div>
+                </div>
+              </div>
+
+              <!-- Notes -->
+              <div class="sect-lbl">Notes for Doctor</div>
+              <div class="notes-wrap">
+                <textarea rows="3" placeholder="e.g. I want a very natural look, not too white. Chip on tooth #8 has been bothering me for 2 years..."></textarea>
+              </div>
+
+              <!-- Reminders -->
+              <div class="sect-lbl">Reminders</div>
+              <div class="notif-card">
+                <div class="notif-row">
+                  <div>
+                    <div class="notif-lbl">📱 App Notification</div>
+                    <div class="notif-sub">Night before appointment</div>
+                  </div>
+                  <div class="tog on" onclick="this.classList.toggle('on')"></div>
+                </div>
+                <div class="notif-row">
+                  <div>
+                    <div class="notif-lbl">💬 SMS Reminder</div>
+                    <div class="notif-sub">3 hours before session</div>
+                  </div>
+                  <div class="tog on" onclick="this.classList.toggle('on')"></div>
+                </div>
+                <div class="notif-row">
+                  <div>
+                    <div class="notif-lbl">📧 Preparation Checklist</div>
+                    <div class="notif-sub">Email sent 2 days before</div>
+                  </div>
+                  <div class="tog" onclick="this.classList.toggle('on')"></div>
+                </div>
+              </div>
+
+              <!-- Cancel policy -->
+              <div class="sect-lbl">Cancellation Policy</div>
+              <div class="cancel-policy">
+                <div class="cp-title">⚠️ Cancellation Policy</div>
+                <div class="cp-text">Free cancellation up to <strong>24 hours</strong> before the session. Late cancellations incur a fee of <strong>AED 200</strong>. No-shows forfeit the full session deposit.</div>
+              </div>
+
+              <div class="bottom-pad"></div>
+            </div>
+          </div>
+
+          <div class="cta-bar">
+            <button class="btn-outline" onclick="goTo('s2')">← Edit</button>
+            <button class="btn-rose" onclick="goTo('success')">✓ Confirm Booking</button>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════
+             SUCCESS
+        ═══════════════════════════════════ -->
+        <div class="screen-view" id="success">
+          <div class="success-wrap">
+
+            <div class="success-burst">🎉</div>
+            <div class="success-title">Bonding Session<br>Confirmed!</div>
+            <div class="success-sub">Your appointment with Dr. Nadia Khalil is booked for Thursday, 8 May 2026 at 9:00 AM, JBR Clinic.</div>
+
+            <div class="success-ref">
+              <div class="ref-lbl">Booking Reference</div>
+              <div class="ref-num">#DC-BOND-0508</div>
+            </div>
+
+            <!-- Simulator linked -->
+            <div class="sim-linked">
+              <span style="font-size:26px;flex-shrink:0;">🪨</span>
+              <div>
+                <div class="sl-title">Smile Simulator Linked</div>
+                <div class="sl-sub">Your bonding design (4 teeth · Natural shade) has been shared with Dr. Nadia for pre-session review.</div>
+              </div>
+            </div>
+
+            <div class="quick-grid">
+              <div class="quick-tile"><div class="qt-icon">📅</div><div class="qt-label">Add to Calendar</div></div>
+              <div class="quick-tile"><div class="qt-icon">📍</div><div class="qt-label">Get Directions</div></div>
+              <div class="quick-tile"><div class="qt-icon">💬</div><div class="qt-label">Message Doctor</div></div>
+              <div class="quick-tile"><div class="qt-icon">📋</div><div class="qt-label">Prep Checklist</div></div>
+            </div>
+
+            <button class="btn-rose-full" onclick="goto('main_page.html')">Go to Main →</button>
+
+          </div>
+        </div>
+
+      </div><!-- /screens-wrapper -->
+    </div><!-- /screen -->
+  </div><!-- /phone -->
+</div>
+
+<script>
+  
+
+    function goto(page){
+    location.href = "./" + page;
+  }
+let current = 's1';
+
+function goTo(id) {
+  const cur = document.getElementById(current);
+  const nxt = document.getElementById(id);
+  if (!nxt) return;
+  cur.classList.remove('active');
+  cur.classList.add('prev');
+  nxt.classList.remove('prev');
+  nxt.classList.add('active');
+  current = id;
+  const c = nxt.querySelector('.scroll-body, .success-wrap');
+  if (c) c.scrollTop = 0;
+  setTimeout(() => cur.classList.remove('prev'), 400);
+}
+
+function selectDoc(el) {
+  document.querySelectorAll('.doc-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function pickDay(el) {
+  if (el.classList.contains('disabled') || el.classList.contains('empty')) return;
+  document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function pickTime(el) {
+  if (el.classList.contains('unavail')) return;
+  document.querySelectorAll('.time-pill').forEach(p => p.classList.remove('picked'));
+  el.classList.add('picked');
+}
+</script>
+</body>
+</html>

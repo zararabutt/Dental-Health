@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Patient App - Rewards & Loyalty</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --gold: #f59e0b;
+  --gold-light: #fbbf24;
+  --purple: #8b5cf6;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container {
+  max-width: 420px;
+  width: 100%;
+}
+
+/* Phone Frame */
+.phone {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  background: #1a1a1a;
+  border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+  margin: 0 auto;
+  position: relative;
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px;
+  z-index: 100;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 35px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 44px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  position: relative;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.status-time {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.status-icons {
+  display: flex;
+  gap: 6px;
+  font-size: 16px;
+}
+
+/* Screens Wrapper */
+.screens-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.screen-view.active {
+  display: flex;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.screen-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.screen-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+/* Top Navigation */
+.top-nav {
+  padding: 16px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+}
+
+.page-title {
+  flex: 1;
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+/* Rewards Header */
+.rewards-header {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  padding: 24px 20px 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.rewards-header::before {
+  content: '✨';
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 120px;
+  opacity: 0.1;
+}
+
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.points-display {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.points-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 56px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 4px;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.points-label {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 700;
+}
+
+.points-value-aed {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.tier-progress {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #fff;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.progress-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #fff;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+}
+
+/* Quick Actions */
+.quick-actions {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.action-btn {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-btn:active {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.action-icon {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.action-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.action-subtitle {
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+/* Section Title */
+.section-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  padding: 0 20px;
+  margin: 24px 0 14px;
+}
+
+/* Earn Points Section */
+.earn-list {
+  padding: 0 20px 20px;
+}
+
+.earn-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.earn-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.earn-content {
+  flex: 1;
+}
+
+.earn-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.earn-desc {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+.earn-points {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+/* Rewards Catalog */
+.catalog-grid {
+  padding: 0 20px 100px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.reward-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.reward-card:active {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.reward-image {
+  height: 140px;
+  background: linear-gradient(135deg, var(--bg-light), #e2e8f0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56px;
+  position: relative;
+}
+
+.reward-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--gold);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.reward-content {
+  padding: 18px;
+}
+
+.reward-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+
+.reward-desc {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+.reward-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.reward-cost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cost-points {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.cost-label {
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 700;
+}
+
+.reward-value {
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.btn-redeem {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 14px;
+}
+
+.btn-redeem.disabled {
+  background: var(--bg-light);
+  color: var(--text-light);
+  cursor: not-allowed;
+}
+
+/* Referral Program */
+.referral-section {
+  padding: 20px;
+}
+
+.referral-card {
+  background: linear-gradient(135deg, var(--purple), #a78bfa);
+  border-radius: 24px;
+  padding: 24px;
+  color: #fff;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.referral-card::before {
+  content: '🎁';
+  position: absolute;
+  bottom: -20px;
+  right: -20px;
+  font-size: 120px;
+  opacity: 0.1;
+}
+
+.referral-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.referral-subtitle {
+  font-size: 14px;
+  opacity: 0.95;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.referral-code-box {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.referral-code {
+  font-family: 'Sora', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.copy-btn {
+  background: rgba(255, 255, 255, 0.3);
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.share-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.share-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.referral-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stat-box {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--purple);
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 700;
+}
+
+/* Tier Benefits */
+.tier-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin: 0 20px 14px;
+}
+
+.tier-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--bg-light);
+}
+
+.tier-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.tier-info h3 {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.tier-status {
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 700;
+}
+
+.benefits-list {
+  list-style: none;
+}
+
+.benefits-list li {
+  padding: 10px 0;
+  font-size: 14px;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.benefits-list li::before {
+  content: '✓';
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.tier-card.locked {
+  opacity: 0.6;
+  position: relative;
+}
+
+.lock-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.95);
+  padding: 16px 24px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-dark);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Points History */
+.history-list {
+  padding: 0 20px 100px;
+}
+
+.history-item {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.history-left {
+  flex: 1;
+}
+
+.history-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.history-date {
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.history-points {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.history-points.earned {
+  color: var(--primary);
+}
+
+.history-points.redeemed {
+  color: var(--gold);
+}
+
+.history-points.expired {
+  color: var(--text-light);
+}
+
+/* Floating CTA */
+.floating-cta {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  z-index: 30;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border: none;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 20px 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <div class="screens-wrapper">
+        
+        <!-- ==================== SCREEN 1: REWARDS DASHBOARD ==================== -->
+        <div class="screen-view active" id="rewards-home">
+          <div class="top-nav">
+            <button class="back-btn" onclick="goto('main_page.html')">←</button>
+            <div class="page-title">FC Rewards</div>
+            <button class="back-btn" style="background: transparent; font-size: 24px;">⋮</button>
+          </div>
+
+          <div class="screen-content">
+            <div class="rewards-header">
+              <div class="tier-badge">
+                👑 GOLD MEMBER
+              </div>
+
+              <div class="points-display">
+                <div class="points-value">1,240</div>
+                <div class="points-label">Reward Points</div>
+                <div class="points-value-aed">= AED 124 value</div>
+              </div>
+
+              <div class="tier-progress">
+                <div class="progress-text">
+                  <span>Progress to Platinum</span>
+                  <span>760 more points</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 62%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="quick-actions">
+              <div class="action-btn" onclick="navigateTo('redeem')">
+                <div class="action-icon">🎁</div>
+                <div class="action-title">Redeem Points</div>
+                <div class="action-subtitle">Browse rewards</div>
+              </div>
+
+              <div class="action-btn" onclick="navigateTo('referral')">
+                <div class="action-icon">💰</div>
+                <div class="action-title">Refer & Earn</div>
+                <div class="action-subtitle">+200 points</div>
+              </div>
+
+              <div class="action-btn" onclick="navigateTo('benefits')">
+                <div class="action-icon">⭐</div>
+                <div class="action-title">My Benefits</div>
+                <div class="action-subtitle">View perks</div>
+              </div>
+
+              <div class="action-btn" onclick="navigateTo('history')">
+                <div class="action-icon">📜</div>
+                <div class="action-title">Points History</div>
+                <div class="action-subtitle">Track points</div>
+              </div>
+            </div>
+
+            <div class="section-title">Ways to Earn Points</div>
+
+            <div class="earn-list">
+              <div class="earn-card">
+                <div class="earn-icon" style="background: #dcfce7;">📅</div>
+                <div class="earn-content">
+                  <div class="earn-title">Book Appointment</div>
+                  <div class="earn-desc">Every booking earns points</div>
+                </div>
+                <div class="earn-points">+50</div>
+              </div>
+
+              <div class="earn-card">
+                <div class="earn-icon" style="background: #dbeafe;">✓</div>
+                <div class="earn-content">
+                  <div class="earn-title">Complete Visit</div>
+                  <div class="earn-desc">Attend your appointment</div>
+                </div>
+                <div class="earn-points">+100</div>
+              </div>
+
+              <div class="earn-card">
+                <div class="earn-icon" style="background: #fef3c7;">🔍</div>
+                <div class="earn-content">
+                  <div class="earn-title">AI Scan</div>
+                  <div class="earn-desc">Use oral health scanner</div>
+                </div>
+                <div class="earn-points">+20</div>
+              </div>
+
+              <div class="earn-card">
+                <div class="earn-icon" style="background: #fce7f3;">⭐</div>
+                <div class="earn-content">
+                  <div class="earn-title">Leave Review</div>
+                  <div class="earn-desc">Rate your experience</div>
+                </div>
+                <div class="earn-points">+30</div>
+              </div>
+
+              <div class="earn-card">
+                <div class="earn-icon" style="background: #e9d5ff;">👥</div>
+                <div class="earn-content">
+                  <div class="earn-title">Refer a Friend</div>
+                  <div class="earn-desc">When they book their first visit</div>
+                </div>
+                <div class="earn-points">+200</div>
+              </div>
+
+              <div class="earn-card">
+                <div class="earn-icon" style="background: #fee2e2;">🔥</div>
+                <div class="earn-content">
+                  <div class="earn-title">Monthly Streak</div>
+                  <div class="earn-desc">Visit regularly every month</div>
+                </div>
+                <div class="earn-points">+50</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 2: REDEEM REWARDS ==================== -->
+        <div class="screen-view" id="redeem">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('rewards-home')">←</button>
+            <div class="page-title">Redeem Points</div>
+            <button class="back-btn" style="background: transparent;">🔍</button>
+          </div>
+
+          <div class="screen-content">
+            <div style="background: #fef3c7; padding: 14px 20px; margin: 16px 20px; border-radius: 12px; border: 2px solid var(--gold);">
+              <div style="font-size: 13px; font-weight: 800; color: var(--gold); margin-bottom: 4px;">YOUR BALANCE</div>
+              <div style="font-size: 20px; font-weight: 800; color: var(--text-dark);">1,240 Points Available</div>
+            </div>
+
+            <div class="section-title">Available Rewards</div>
+
+            <div class="catalog-grid">
+              <div class="reward-card">
+                <div class="reward-image">
+                  💰
+                  <div class="reward-tag">Popular</div>
+                </div>
+                <div class="reward-content">
+                  <div class="reward-title">AED 50 Off Next Visit</div>
+                  <div class="reward-desc">Instant discount on any service during your next appointment</div>
+                  <div class="reward-footer">
+                    <div class="reward-cost">
+                      <div class="cost-points">500</div>
+                      <div class="cost-label">points</div>
+                    </div>
+                    <div class="reward-value">Save AED 50</div>
+                  </div>
+                  <button class="btn-redeem">Redeem Now</button>
+                </div>
+              </div>
+
+              <div class="reward-card">
+                <div class="reward-image">🦷</div>
+                <div class="reward-content">
+                  <div class="reward-title">Free Teeth Cleaning</div>
+                  <div class="reward-desc">Professional dental cleaning session worth AED 250</div>
+                  <div class="reward-footer">
+                    <div class="reward-cost">
+                      <div class="cost-points">1,000</div>
+                      <div class="cost-label">points</div>
+                    </div>
+                    <div class="reward-value">Worth AED 250</div>
+                  </div>
+                  <button class="btn-redeem">Redeem Now</button>
+                </div>
+              </div>
+
+              <div class="reward-card">
+                <div class="reward-image">
+                  ✨
+                  <div class="reward-tag">Best Value</div>
+                </div>
+                <div class="reward-content">
+                  <div class="reward-title">10% Off Whitening</div>
+                  <div class="reward-desc">Professional teeth whitening treatment discount</div>
+                  <div class="reward-footer">
+                    <div class="reward-cost">
+                      <div class="cost-points">300</div>
+                      <div class="cost-label">points</div>
+                    </div>
+                    <div class="reward-value">Save up to AED 150</div>
+                  </div>
+                  <button class="btn-redeem">Redeem Now</button>
+                </div>
+              </div>
+
+              <div class="reward-card">
+                <div class="reward-image">🪥</div>
+                <div class="reward-content">
+                  <div class="reward-title">Electric Toothbrush</div>
+                  <div class="reward-desc">Premium Oral-B electric toothbrush with timer</div>
+                  <div class="reward-footer">
+                    <div class="reward-cost">
+                      <div class="cost-points">800</div>
+                      <div class="cost-label">points</div>
+                    </div>
+                    <div class="reward-value">Worth AED 399</div>
+                  </div>
+                  <button class="btn-redeem">Redeem Now</button>
+                </div>
+              </div>
+
+              <div class="reward-card">
+                <div class="reward-image">🧘</div>
+                <div class="reward-content">
+                  <div class="reward-title">Spa Voucher (Partner)</div>
+                  <div class="reward-desc">AED 200 spa treatment voucher at Talise Spa</div>
+                  <div class="reward-footer">
+                    <div class="reward-cost">
+                      <div class="cost-points">1,500</div>
+                      <div class="cost-label">points</div>
+                    </div>
+                    <div class="reward-value">Worth AED 200</div>
+                  </div>
+                  <button class="btn-redeem disabled">Not Enough Points</button>
+                </div>
+              </div>
+
+              <div class="reward-card">
+                <div class="reward-image">🎁</div>
+                <div class="reward-content">
+                  <div class="reward-title">Family Package</div>
+                  <div class="reward-desc">Free checkup for 2 family members</div>
+                  <div class="reward-footer">
+                    <div class="reward-cost">
+                      <div class="cost-points">1,200</div>
+                      <div class="cost-label">points</div>
+                    </div>
+                    <div class="reward-value">Worth AED 500</div>
+                  </div>
+                  <button class="btn-redeem">Redeem Now</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 3: REFERRAL PROGRAM ==================== -->
+        <div class="screen-view" id="referral">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('rewards-home')">←</button>
+            <div class="page-title">Refer & Earn</div>
+          </div>
+
+          <div class="screen-content referral-section">
+            <div class="referral-card">
+              <div class="referral-title">Earn 200 Points Per Referral</div>
+              <div class="referral-subtitle">
+                Share your referral code and earn points when your friend books their first appointment
+              </div>
+
+              <div class="referral-code-box">
+                <div class="referral-code">SARA2024</div>
+                <button class="copy-btn">Copy</button>
+              </div>
+
+              <div class="share-options">
+                <button class="share-btn">📱</button>
+                <button class="share-btn">💬</button>
+                <button class="share-btn">📧</button>
+                <button class="share-btn">🔗</button>
+              </div>
+            </div>
+
+            <div class="section-title">Your Referral Stats</div>
+
+            <div class="referral-stats">
+              <div class="stat-box">
+                <div class="stat-value">5</div>
+                <div class="stat-label">Friends Invited</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-value">3</div>
+                <div class="stat-label">Successful</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-value">600</div>
+                <div class="stat-label">Points Earned</div>
+              </div>
+            </div>
+
+            <div class="section-title">Referral History</div>
+
+            <div class="history-list" style="padding: 0;">
+              <div class="history-item">
+                <div class="history-left">
+                  <div class="history-title">Fatima Ali - Booked ✓</div>
+                  <div class="history-date">Dec 10, 2024</div>
+                </div>
+                <div class="history-points earned">+200</div>
+              </div>
+
+              <div class="history-item">
+                <div class="history-left">
+                  <div class="history-title">Ahmed Khan - Booked ✓</div>
+                  <div class="history-date">Nov 22, 2024</div>
+                </div>
+                <div class="history-points earned">+200</div>
+              </div>
+
+              <div class="history-item">
+                <div class="history-left">
+                  <div class="history-title">Layla Hassan - Booked ✓</div>
+                  <div class="history-date">Oct 15, 2024</div>
+                </div>
+                <div class="history-points earned">+200</div>
+              </div>
+
+              <div class="history-item">
+                <div class="history-left">
+                  <div class="history-title">Omar Said - Pending</div>
+                  <div class="history-date">Signed up Dec 18, 2024</div>
+                </div>
+                <div class="history-points" style="color: var(--text-light);">Pending</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 4: TIER BENEFITS ==================== -->
+        <div class="screen-view" id="benefits">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('rewards-home')">←</button>
+            <div class="page-title">Membership Benefits</div>
+          </div>
+
+          <div class="screen-content" style="padding: 20px 0 100px;">
+            <div class="tier-card" style="border-color: var(--gold);">
+              <div class="tier-header">
+                <div class="tier-icon" style="background: linear-gradient(135deg, var(--gold), var(--gold-light));">👑</div>
+                <div class="tier-info">
+                  <h3>Gold Member</h3>
+                  <div class="tier-status">Current Tier · 1,240 points</div>
+                </div>
+              </div>
+              <ul class="benefits-list">
+                <li>5% discount on all services</li>
+                <li>Priority booking (48h advance)</li>
+                <li>Free AI oral scans (unlimited)</li>
+                <li>Birthday month special offer</li>
+                <li>Exclusive Gold member deals</li>
+                <li>Dedicated customer support</li>
+              </ul>
+            </div>
+
+            <div class="tier-card locked">
+              <div class="tier-header">
+                <div class="tier-icon" style="background: linear-gradient(135deg, var(--purple), #a78bfa);">💎</div>
+                <div class="tier-info">
+                  <h3>Platinum Member</h3>
+                  <div class="tier-status">Next Tier · Need 760 more points</div>
+                </div>
+              </div>
+              <ul class="benefits-list">
+                <li>10% discount on all services</li>
+                <li>VIP priority booking (72h advance)</li>
+                <li>Free quarterly dental cleaning</li>
+                <li>Complimentary teeth whitening annually</li>
+                <li>Exclusive Platinum lounge access</li>
+                <li>Personal dental care coordinator</li>
+                <li>Free parking at all locations</li>
+              </ul>
+              <div class="lock-overlay">🔒 Unlock at 2,000 points</div>
+            </div>
+
+            <div class="tier-card locked">
+              <div class="tier-header">
+                <div class="tier-icon" style="background: linear-gradient(135deg, #1f2937, #374151);">🏆</div>
+                <div class="tier-info">
+                  <h3>Diamond Member</h3>
+                  <div class="tier-status">Elite Tier · Need 2,760 more points</div>
+                </div>
+              </div>
+              <ul class="benefits-list">
+                <li>15% discount on all services</li>
+                <li>Premium VIP booking anytime</li>
+                <li>Free monthly dental services</li>
+                <li>Complimentary cosmetic treatments</li>
+                <li>Private treatment rooms</li>
+                <li>Concierge dental services</li>
+                <li>International dental coverage</li>
+                <li>Family plan benefits included</li>
+              </ul>
+              <div class="lock-overlay">🔒 Unlock at 4,000 points</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 5: POINTS HISTORY ==================== -->
+        <div class="screen-view" id="history">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('rewards-home')">←</button>
+            <div class="page-title">Points History</div>
+            <button class="back-btn" style="background: transparent;">📊</button>
+          </div>
+
+          <div class="screen-content history-list">
+            <div style="background: var(--bg-light); padding: 14px 20px; margin-bottom: 20px; border-radius: 12px;">
+              <div style="font-size: 13px; color: var(--text-light); margin-bottom: 4px; font-weight: 700;">CURRENT BALANCE</div>
+              <div style="font-size: 28px; font-weight: 800; color: var(--text-dark);">1,240 Points</div>
+            </div>
+
+            <div class="section-title">Recent Activity</div>
+
+            <div class="history-item">
+              <div class="history-left">
+                <div class="history-title">Completed Visit</div>
+                <div class="history-date">Dec 15, 2024 · Professional Cleaning</div>
+              </div>
+              <div class="history-points earned">+100</div>
+            </div>
+
+            <div class="history-item">
+              <div class="history-left">
+                <div class="history-title">Appointment Booked</div>
+                <div class="history-date">Dec 10, 2024 · Dr. Jean Moreau</div>
+              </div>
+              <div class="history-points earned">+50</div>
+            </div>
+
+            <div class="history-item">
+              <div class="history-left">
+                <div class="history-title">Referral Bonus</div>
+                <div class="history-date">Dec 10, 2024 · Fatima Ali joined</div>
+              </div>
+              <div class="history-points earned">+200</div>
+            </div>
+
+            <div class="history-item">
+              <div class="history-left">
+                <div class="history-title">AI Scan Completed</div>
+                <div class="history-date">Nov 28, 2024 · Oral Health Check</div>
+              </div>
+              <div class="history-points earned">+20</div>
+            </div>
+
+            <div class="history-item">
+              <div class="history-left">
+                <div class="history-title">Review Posted</div>
+                <div class="history-date">Nov 22, 2024 · 5-star review</div>
+              </div>
+              <div class="history-points earned">+30</div>
+            </div>
+
+            <div class="history-item">
+              <div class="history-left">
+                <div class="history-title">Redeemed: AED 50 Off</div>
+                <div class="history-date">Nov 20, 2024 · Discount voucher</div>
+              </div>
+              <div class="history-points redeemed">-500</div>
+            </div>
+
+            <div class="history-item">
+              <div class="history-left">
+                <div class="history-title">Referral Bonus</div>
+                <div class="history-date">Nov 22, 2024 · Ahmed Khan joined</div>
+              </div>
+              <div class="history-points earned">+200</div>
+            </div>
+
+            <div class="history-item">
+              <div class="history-left">
+                <div class="history-title">Monthly Streak Bonus</div>
+                <div class="history-date">Nov 1, 2024 · 3 months streak</div>
+              </div>
+              <div class="history-points earned">+50</div>
+            </div>
+
+            <div class="history-item">
+              <div class="history-left">
+                <div class="history-title">Points Expired</div>
+                <div class="history-date">Oct 31, 2024 · Unused points</div>
+              </div>
+              <div class="history-points expired">-100</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentScreen = 'rewards-home';
+
+function navigateTo(screenId) {
+  const current = document.getElementById(currentScreen);
+  const next = document.getElementById(screenId);
+  
+  if (!next) {
+    console.log('Screen not found:', screenId);
+    return;
+  }
+  
+  // Handle navigation
+  current.classList.remove('active');
+  next.classList.add('active');
+  
+  currentScreen = screenId;
+  
+  // Scroll to top
+  const content = next.querySelector('.screen-content');
+  if (content) {
+    content.scrollTop = 0;
+  }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('Rewards & Loyalty loaded');
+});
+
+  function goto(page){
+    location.href = "./" + page;
+  }
+</script>
+
+</body>
+</html>

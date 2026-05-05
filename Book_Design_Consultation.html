@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Book Design Consultation - Smile Design</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --gold: #f59e0b;
+  --gold-light: #fbbf24;
+  --purple: #8b5cf6;
+  --blue: #3b82f6;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container {
+  max-width: 420px;
+  width: 100%;
+}
+
+.phone {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  background: #1a1a1a;
+  border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+  margin: 0 auto;
+  position: relative;
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px;
+  z-index: 100;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 35px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.status-bar {
+  height: 44px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.status-time {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.status-icons {
+  display: flex;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.screens-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.screen-view.active {
+  display: flex;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.screen-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.screen-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.top-nav {
+  padding: 16px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+}
+
+.page-title {
+  flex: 1;
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.section-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin: 24px 0 14px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border: none;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+  transition: transform 0.2s;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 16px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+/* Progress Steps */
+.progress-steps {
+  padding: 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.steps-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.steps-container::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 40px;
+  right: 40px;
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+}
+
+.step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-light);
+}
+
+.step.active .step-circle {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.step.completed .step-circle {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.step-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-light);
+  text-align: center;
+}
+
+.step.active .step-label {
+  color: var(--gold);
+}
+
+/* Design Summary */
+.design-summary {
+  padding: 0 20px 100px;
+}
+
+.summary-hero {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border-radius: 20px;
+  padding: 24px;
+  color: #fff;
+  margin-bottom: 24px;
+}
+
+.summary-badge {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.25);
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+.summary-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.summary-subtitle {
+  font-size: 14px;
+  opacity: 0.95;
+  line-height: 1.6;
+}
+
+.design-preview {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.preview-image {
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(135deg, var(--bg-light), #e2e8f0);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+  margin-bottom: 16px;
+}
+
+.preview-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.design-specs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.spec-item {
+  background: var(--bg-light);
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.spec-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-light);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.spec-value {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.info-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.info-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.info-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.info-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.info-text {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+/* Doctor Selection */
+.doctor-section {
+  padding: 0 20px 100px;
+}
+
+.specialist-badge {
+  background: linear-gradient(to right, #fef3c7, #fff);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge-icon {
+  font-size: 32px;
+}
+
+.badge-text {
+  flex: 1;
+}
+
+.badge-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.badge-description {
+  font-size: 13px;
+  color: var(--text-dark);
+  line-height: 1.4;
+}
+
+.doctor-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.doctor-card.featured {
+  border-left: 6px solid var(--gold);
+}
+
+.doctor-card:active {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.featured-badge {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+.doctor-header {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.doctor-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.doctor-info h3 {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.doctor-specialty {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 6px;
+}
+
+.doctor-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.doctor-description {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.doctor-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.highlight-tag {
+  padding: 5px 10px;
+  background: #fef3c7;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.portfolio-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.portfolio-item {
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, var(--bg-light), #e2e8f0);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+/* Date & Time */
+.datetime-section {
+  padding: 0 20px 100px;
+}
+
+.calendar-widget {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.month-year {
+  font-family: 'Sora', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.calendar-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-light);
+  text-transform: uppercase;
+  padding: 8px 0;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.calendar-day.other-month {
+  color: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.calendar-day.today {
+  border-color: var(--gold);
+}
+
+.calendar-day.selected {
+  background: var(--gold);
+  color: #fff;
+}
+
+.time-slots {
+  margin-bottom: 24px;
+}
+
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.time-slot {
+  padding: 14px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+.time-slot.selected {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.time-slot.unavailable {
+  background: var(--bg-light);
+  color: #cbd5e1;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Booking Details */
+.booking-section {
+  padding: 0 20px 100px;
+}
+
+.booking-summary {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border-radius: 20px;
+  padding: 24px;
+  color: #fff;
+  margin-bottom: 24px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.summary-row:last-child {
+  border-bottom: none;
+  padding-top: 14px;
+  margin-top: 8px;
+  border-top: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.summary-label {
+  font-size: 14px;
+}
+
+.summary-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.summary-row:last-child .summary-value {
+  font-size: 24px;
+}
+
+.form-section {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 15px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--text-dark);
+}
+
+.form-textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.checkbox-label {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+/* Confirmation */
+.confirmation-section {
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.success-animation {
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60px;
+  margin-bottom: 28px;
+  box-shadow: 0 12px 40px rgba(245, 158, 11, 0.4);
+  animation: scaleIn 0.6s ease;
+}
+
+@keyframes scaleIn {
+  0% { transform: scale(0) rotate(0deg); }
+  50% { transform: scale(1.1) rotate(180deg); }
+  100% { transform: scale(1) rotate(360deg); }
+}
+
+.success-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.success-subtitle {
+  font-size: 16px;
+  color: var(--text-light);
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+
+.confirmation-box {
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  width: 100%;
+  text-align: left;
+}
+
+.confirmation-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.confirmation-row:last-child {
+  border-bottom: none;
+}
+
+.confirmation-label {
+  font-size: 14px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.confirmation-value {
+  font-size: 14px;
+  color: var(--text-dark);
+  font-weight: 800;
+  text-align: right;
+}
+
+.next-steps-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  width: 100%;
+  text-align: left;
+}
+
+.next-steps-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.step-number {
+  width: 28px;
+  height: 28px;
+  background: var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.step-text {
+  font-size: 14px;
+  color: var(--text-dark);
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 20px 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <div class="screens-wrapper">
+        
+        <!-- ==================== SCREEN 1: DESIGN SUMMARY ==================== -->
+        <div class="screen-view active" id="design-summary">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('smile-design')">←</button>
+            <div class="page-title">Book Design Session</div>
+            <button class="back-btn" style="background: transparent;">💡</button>
+          </div>
+
+          <div class="progress-steps">
+            <div class="steps-container">
+              <div class="step active">
+                <div class="step-circle">1</div>
+                <div class="step-label">Design</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">2</div>
+                <div class="step-label">Specialist</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">3</div>
+                <div class="step-label">Schedule</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">4</div>
+                <div class="step-label">Confirm</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-content design-summary">
+            <div class="summary-hero">
+              <div class="summary-badge">YOUR CUSTOM DESIGN</div>
+              <div class="summary-title">Natural Classic Smile</div>
+              <div class="summary-subtitle">
+                Let's bring your smile design to life with a personalized consultation session
+              </div>
+            </div>
+
+            <div class="design-preview">
+              <div class="preview-image">😁</div>
+              <div class="preview-title">Your Saved Design Preferences</div>
+              <div class="design-specs">
+                <div class="spec-item">
+                  <div class="spec-label">Style</div>
+                  <div class="spec-value">Natural Classic</div>
+                </div>
+                <div class="spec-item">
+                  <div class="spec-label">Shade</div>
+                  <div class="spec-value">Natural White</div>
+                </div>
+                <div class="spec-item">
+                  <div class="spec-label">Shape</div>
+                  <div class="spec-value">Rounded</div>
+                </div>
+                <div class="spec-item">
+                  <div class="spec-label">Texture</div>
+                  <div class="spec-value">Smooth</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">What to Expect</div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #fef3c7;">🎨</div>
+                <div class="info-title">Digital Design Session</div>
+              </div>
+              <div class="info-text">
+                Your specialist will use advanced 3D imaging to show you exactly how your smile will look before any treatment begins. Real-time adjustments based on your feedback.
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #dcfce7;">⏱️</div>
+                <div class="info-title">60-Minute Session</div>
+              </div>
+              <div class="info-text">
+                Comprehensive consultation including facial analysis, smile proportions, color matching, and detailed treatment planning with cost breakdown.
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #dbeafe;">💰</div>
+                <div class="info-title">AED 300 Consultation</div>
+              </div>
+              <div class="info-text">
+                Fully refundable when you proceed with treatment. Includes digital mockups, personalized plan, and take-home design preview.
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #fce7f3;">📸</div>
+                <div class="info-title">Before & After Preview</div>
+              </div>
+              <div class="info-text">
+                Walk out with photorealistic images of your future smile. Share with family, save for reference, or make adjustments before final approval.
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('specialist-selection')">Choose Your Specialist</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 2: SPECIALIST SELECTION ==================== -->
+        <div class="screen-view" id="specialist-selection">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('design-summary')">←</button>
+            <div class="page-title">Select Specialist</div>
+            <button class="back-btn" style="background: transparent;">🔍</button>
+          </div>
+
+          <div class="progress-steps">
+            <div class="steps-container">
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Design</div>
+              </div>
+              <div class="step active">
+                <div class="step-circle">2</div>
+                <div class="step-label">Specialist</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">3</div>
+                <div class="step-label">Schedule</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">4</div>
+                <div class="step-label">Confirm</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-content doctor-section">
+            <div class="specialist-badge">
+              <div class="badge-icon">✨</div>
+              <div class="badge-text">
+                <div class="badge-title">Cosmetic Specialists Only</div>
+                <div class="badge-description">All doctors below are certified in smile design and have 500+ veneer cases</div>
+              </div>
+            </div>
+
+            <div class="section-title">Top Smile Designers</div>
+
+            <div class="doctor-card featured">
+              <div class="featured-badge">⭐ MOST POPULAR</div>
+              <div class="doctor-header">
+                <div class="doctor-avatar">👨‍⚕️</div>
+                <div class="doctor-info">
+                  <h3>Dr. Jean Moreau</h3>
+                  <div class="doctor-specialty">Cosmetic & Smile Design Specialist</div>
+                  <div class="doctor-meta">
+                    <span>⭐ 4.9 (412)</span>
+                    <span>📍 2.8 km</span>
+                    <span>🏆 18 years</span>
+                  </div>
+                </div>
+              </div>
+              <div class="doctor-description">
+                Master ceramist and smile designer. Specializes in natural-looking veneers that complement facial features. Featured in Vogue Arabia 2024.
+              </div>
+              <div class="doctor-highlights">
+                <span class="highlight-tag">1,200+ Smile Cases</span>
+                <span class="highlight-tag">Digital Design Expert</span>
+                <span class="highlight-tag">Award Winner 2023</span>
+              </div>
+              <div class="portfolio-preview">
+                <div class="portfolio-item">📷</div>
+                <div class="portfolio-item">📷</div>
+                <div class="portfolio-item">📷</div>
+              </div>
+              <div style="background: #dcfce7; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--primary); text-align: center;">
+                Next available: Tomorrow 3:00 PM
+              </div>
+            </div>
+
+            <div class="doctor-card">
+              <div class="doctor-header">
+                <div class="doctor-avatar" style="background: linear-gradient(135deg, #8b5cf6, #a78bfa);">👩‍⚕️</div>
+                <div class="doctor-info">
+                  <h3>Dr. Layla Al Hashimi</h3>
+                  <div class="doctor-specialty">Aesthetic Dentistry & Smile Design</div>
+                  <div class="doctor-meta">
+                    <span>⭐ 4.9 (328)</span>
+                    <span>📍 3.2 km</span>
+                    <span>🏆 14 years</span>
+                  </div>
+                </div>
+              </div>
+              <div class="doctor-description">
+                Pioneering minimal-prep veneers in UAE. Known for artistic approach and ultra-natural results that last 15+ years.
+              </div>
+              <div class="doctor-highlights">
+                <span class="highlight-tag">Minimal Prep Expert</span>
+                <span class="highlight-tag">Female Specialist</span>
+                <span class="highlight-tag">Celebrity Clientele</span>
+              </div>
+              <div class="portfolio-preview">
+                <div class="portfolio-item">📷</div>
+                <div class="portfolio-item">📷</div>
+                <div class="portfolio-item">📷</div>
+              </div>
+              <div style="background: #fef3c7; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #d97706; text-align: center;">
+                Next available: Dec 31 2:00 PM
+              </div>
+            </div>
+
+            <div class="doctor-card">
+              <div class="doctor-header">
+                <div class="doctor-avatar" style="background: linear-gradient(135deg, #3b82f6, #60a5fa);">👨‍⚕️</div>
+                <div class="doctor-info">
+                  <h3>Dr. Michael Chen</h3>
+                  <div class="doctor-specialty">Prosthodontist & Digital Design</div>
+                  <div class="doctor-meta">
+                    <span>⭐ 4.8 (267)</span>
+                    <span>📍 4.5 km</span>
+                    <span>🏆 12 years</span>
+                  </div>
+                </div>
+              </div>
+              <div class="doctor-description">
+                Silicon Valley trained. Integrates AI-powered facial analysis with master ceramist artistry for precision smile design.
+              </div>
+              <div class="doctor-highlights">
+                <span class="highlight-tag">AI Design Technology</span>
+                <span class="highlight-tag">Tech-Enhanced</span>
+                <span class="highlight-tag">US Trained</span>
+              </div>
+              <div class="portfolio-preview">
+                <div class="portfolio-item">📷</div>
+                <div class="portfolio-item">📷</div>
+                <div class="portfolio-item">📷</div>
+              </div>
+              <div style="background: #dcfce7; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--primary); text-align: center;">
+                Next available: Jan 2 10:00 AM
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('schedule')">Continue with Dr. Jean Moreau</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 3: SCHEDULE APPOINTMENT ==================== -->
+        <div class="screen-view" id="schedule">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('specialist-selection')">←</button>
+            <div class="page-title">Schedule Session</div>
+          </div>
+
+          <div class="progress-steps">
+            <div class="steps-container">
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Design</div>
+              </div>
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Specialist</div>
+              </div>
+              <div class="step active">
+                <div class="step-circle">3</div>
+                <div class="step-label">Schedule</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">4</div>
+                <div class="step-label">Confirm</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-content datetime-section">
+            <div class="calendar-widget">
+              <div class="calendar-header">
+                <div class="month-year">December 2024</div>
+                <div class="calendar-nav">
+                  <button class="nav-arrow">←</button>
+                  <button class="nav-arrow">→</button>
+                </div>
+              </div>
+
+              <div class="weekdays">
+                <div class="weekday">S</div>
+                <div class="weekday">M</div>
+                <div class="weekday">T</div>
+                <div class="weekday">W</div>
+                <div class="weekday">T</div>
+                <div class="weekday">F</div>
+                <div class="weekday">S</div>
+              </div>
+
+              <div class="calendar-grid">
+                <div class="calendar-day other-month">24</div>
+                <div class="calendar-day other-month">25</div>
+                <div class="calendar-day other-month">26</div>
+                <div class="calendar-day other-month">27</div>
+                <div class="calendar-day today">28</div>
+                <div class="calendar-day available selected">29</div>
+                <div class="calendar-day available">30</div>
+                <div class="calendar-day available">31</div>
+                <div class="calendar-day available">1</div>
+                <div class="calendar-day available">2</div>
+                <div class="calendar-day available">3</div>
+                <div class="calendar-day available">4</div>
+                <div class="calendar-day available">5</div>
+                <div class="calendar-day available">6</div>
+              </div>
+            </div>
+
+            <div class="time-slots">
+              <div class="section-title">Available Times - Dec 29</div>
+              
+              <div style="margin-bottom: 20px;">
+                <div style="font-size: 13px; font-weight: 700; color: var(--text-light); margin-bottom: 10px;">MORNING</div>
+                <div class="time-grid">
+                  <div class="time-slot">9:00 AM</div>
+                  <div class="time-slot unavailable">10:00 AM</div>
+                  <div class="time-slot">11:00 AM</div>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 20px;">
+                <div style="font-size: 13px; font-weight: 700; color: var(--text-light); margin-bottom: 10px;">AFTERNOON</div>
+                <div class="time-grid">
+                  <div class="time-slot unavailable">12:00 PM</div>
+                  <div class="time-slot unavailable">1:00 PM</div>
+                  <div class="time-slot">2:00 PM</div>
+                  <div class="time-slot selected">3:00 PM</div>
+                  <div class="time-slot">4:00 PM</div>
+                  <div class="time-slot unavailable">5:00 PM</div>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size: 13px; font-weight: 700; color: var(--text-light); margin-bottom: 10px;">EVENING</div>
+                <div class="time-grid">
+                  <div class="time-slot">6:00 PM</div>
+                  <div class="time-slot">7:00 PM</div>
+                  <div class="time-slot unavailable">8:00 PM</div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('booking-details')">Continue</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 4: BOOKING DETAILS ==================== -->
+        <div class="screen-view" id="booking-details">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('schedule')">←</button>
+            <div class="page-title">Confirm Details</div>
+          </div>
+
+          <div class="progress-steps">
+            <div class="steps-container">
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Design</div>
+              </div>
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Specialist</div>
+              </div>
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Schedule</div>
+              </div>
+              <div class="step active">
+                <div class="step-circle">4</div>
+                <div class="step-label">Confirm</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-content booking-section">
+            <div class="booking-summary">
+              <div style="font-size: 14px; font-weight: 800; margin-bottom: 16px; opacity: 0.9;">SESSION SUMMARY</div>
+              
+              <div class="summary-row">
+                <div class="summary-label">Service</div>
+                <div class="summary-value">Smile Design Session</div>
+              </div>
+
+              <div class="summary-row">
+                <div class="summary-label">Specialist</div>
+                <div class="summary-value">Dr. Jean Moreau</div>
+              </div>
+
+              <div class="summary-row">
+                <div class="summary-label">Date & Time</div>
+                <div class="summary-value">Dec 29, 3:00 PM</div>
+              </div>
+
+              <div class="summary-row">
+                <div class="summary-label">Duration</div>
+                <div class="summary-value">60 minutes</div>
+              </div>
+
+              <div class="summary-row">
+                <div class="summary-label">Consultation Fee</div>
+                <div class="summary-value">AED 300</div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-input" value="Sara Al-Mansoori" placeholder="Enter your name">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-input" value="+971 50 123 4567" placeholder="+971 XX XXX XXXX">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-input" value="sara@example.com" placeholder="your@email.com">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Design Goals (Optional)</label>
+                <textarea class="form-textarea" placeholder="Share your smile goals, inspirations, or any specific concerns..."></textarea>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div style="font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 14px;">Upload Reference Photos (Optional)</div>
+              <div style="padding: 40px 20px; background: var(--bg-light); border: 2px dashed var(--border); border-radius: 14px; text-align: center; cursor: pointer;">
+                <div style="font-size: 48px; margin-bottom: 12px; opacity: 0.3;">📸</div>
+                <div style="font-size: 14px; font-weight: 700; color: var(--text-dark);">Upload Smile Inspirations</div>
+                <div style="font-size: 12px; color: var(--text-light); margin-top: 6px;">JPEG, PNG • Up to 5 photos</div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="checkbox-group">
+                <div class="checkbox">✓</div>
+                <div class="checkbox-label">
+                  I understand the AED 300 consultation fee is fully refundable when I proceed with treatment. I agree to the <a href="#" style="color: var(--gold); font-weight: 700;">Terms & Conditions</a>.
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('confirmation')">Confirm Booking</button>
+            <button class="btn-secondary" style="margin-top: 12px;">Save as Draft</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 5: CONFIRMATION ==================== -->
+        <div class="screen-view" id="confirmation">
+          <div class="screen-content confirmation-section">
+            <div class="success-animation">✓</div>
+            
+            <h2 class="success-title">Session Confirmed!</h2>
+            <p class="success-subtitle">Your smile design consultation is scheduled. Get ready to see your dream smile come to life!</p>
+
+            <div class="confirmation-box">
+              <div class="confirmation-row">
+                <div class="confirmation-label">Booking ID</div>
+                <div class="confirmation-value">#SMD-86432</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Service</div>
+                <div class="confirmation-value">Smile Design Session</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Specialist</div>
+                <div class="confirmation-value">Dr. Jean Moreau</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Date & Time</div>
+                <div class="confirmation-value">Dec 29, 3:00 PM</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Clinic</div>
+                <div class="confirmation-value">Dubai Healthcare City</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Your Design</div>
+                <div class="confirmation-value">Natural Classic</div>
+              </div>
+            </div>
+
+            <div class="next-steps-card">
+              <h3>What to Bring</h3>
+              
+              <div class="step-item">
+                <div class="step-number">1</div>
+                <div class="step-text">Smile inspiration photos (celebrities, friends, or specific features you admire)</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">2</div>
+                <div class="step-text">Questions about the procedure, timeline, or costs you'd like clarified</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">3</div>
+                <div class="step-text">Your saved design preferences (already attached to your booking)</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">4</div>
+                <div class="step-text">Emirates ID and insurance card if you plan to use coverage</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">5</div>
+                <div class="step-text">An open mind — Dr. Moreau will show you options you may not have considered!</div>
+              </div>
+            </div>
+
+            <div style="background: linear-gradient(to right, #fef3c7, #fff); border: 2px solid var(--gold); border-radius: 14px; padding: 16px; margin-bottom: 24px; text-align: left;">
+              <div style="font-size: 13px; font-weight: 800; color: var(--gold); margin-bottom: 8px;">💡 PRO TIP</div>
+              <div style="font-size: 14px; color: var(--text-dark); line-height: 1.5;">
+                Bring a friend or family member! They can help you decide on final design details and provide valuable feedback during the session.
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="goto('main_page.html')">Add to Calendar</button>
+            <button class="btn-secondary" style="margin-top: 12px;">Download Confirmation</button>
+            <button class="btn-secondary" style="margin-top: 12px;">Share with Doctor</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentScreen = 'design-summary';
+
+function navigateTo(screenId) {
+  const current = document.getElementById(currentScreen);
+  const next = document.getElementById(screenId);
+  
+  if (!next) {
+    console.error('Screen not found:', screenId);
+    return;
+  }
+  
+  current.classList.remove('active');
+  next.classList.add('active');
+  
+  currentScreen = screenId;
+  
+  const content = next.querySelector('.screen-content');
+  if (content) {
+    content.scrollTop = 0;
+  }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('Book Design Consultation loaded');
+});
+
+  function goto(page){
+    alert('added to calender!');
+    location.href = "./" + page;
+  }
+</script>
+
+</body>
+</html>

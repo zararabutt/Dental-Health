@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>New Appointment | DentalCare</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --secondary: #ef4444;
+  --accent: #f59e0b;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+  --shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container { max-width: 420px; width: 100%; }
+
+.phone {
+  width: 100%; max-width: 390px; height: 844px;
+  background: #1a1a1a;
+  border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+  margin: 0 auto;
+  position: relative;
+}
+.phone::before {
+  content: '';
+  position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 150px; height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px;
+  z-index: 100;
+}
+
+.screen {
+  width: 100%; height: 100%;
+  background: #fff;
+  border-radius: 35px;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  position: relative;
+}
+
+.status-bar {
+  height: 44px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; z-index: 50;
+}
+.status-time { font-family: 'Sora',sans-serif; font-size: 15px; font-weight: 700; color: var(--text-dark); }
+.status-icons { display: flex; gap: 6px; font-size: 16px; }
+
+.screens-wrapper { flex: 1; position: relative; overflow: hidden; }
+
+.screen-view {
+  position: absolute; inset: 0;
+  display: none; flex-direction: column;
+  opacity: 0; transform: translateX(100%);
+  transition: all 0.38s cubic-bezier(0.4,0,0.2,1);
+}
+.screen-view.active { display: flex; opacity: 1; transform: translateX(0); }
+.screen-view.prev   { opacity: 0; transform: translateX(-40px); }
+
+.screen-content {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  background: var(--bg-light);
+}
+.screen-content::-webkit-scrollbar { width: 3px; }
+.screen-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+
+/* ── TOP NAV ── */
+.top-nav {
+  padding: 14px 20px; background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 14px;
+  flex-shrink: 0; z-index: 10;
+}
+.back-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--bg-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; cursor: pointer; border: none;
+  transition: background 0.2s;
+}
+.page-title {
+  flex: 1; font-family: 'Sora',sans-serif;
+  font-size: 18px; font-weight: 800; color: var(--text-dark);
+}
+
+/* ── PROGRESS STEPPER ── */
+.stepper {
+  background: #fff;
+  padding: 16px 20px 0;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+.stepper-steps {
+  display: flex; align-items: center; margin-bottom: 12px;
+}
+.step-bubble {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800;
+  background: var(--bg-light);
+  color: var(--text-light);
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+.step-bubble.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.step-bubble.done {
+  background: #d1fae5;
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+.step-line {
+  flex: 1; height: 2px;
+  background: var(--border);
+  transition: background 0.3s;
+}
+.step-line.done { background: var(--primary-light); }
+.stepper-labels {
+  display: flex; justify-content: space-between;
+  padding-bottom: 12px;
+}
+.step-label {
+  font-size: 9px; font-weight: 800;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  width: 28px;
+}
+.step-label.active { color: var(--primary); }
+
+/* ── BUTTONS ── */
+.btn-primary {
+  width: 100%; padding: 18px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none; border-radius: 16px;
+  color: #fff; font-size: 16px; font-weight: 800;
+  font-family: 'Plus Jakarta Sans',sans-serif;
+  cursor: pointer; box-shadow: 0 8px 24px rgba(15,110,86,0.28);
+  transition: transform 0.15s;
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
+
+.btn-secondary {
+  width: 100%; padding: 16px;
+  background: #fff; border: 2px solid var(--border);
+  border-radius: 16px; font-size: 15px; font-weight: 700;
+  color: var(--text-dark); cursor: pointer;
+  font-family: 'Plus Jakarta Sans',sans-serif;
+}
+
+/* ── STEP CONTENT WRAPPER ── */
+.step-body {
+  padding: 24px 20px 100px;
+}
+
+.step-heading {
+  font-family: 'Sora',sans-serif;
+  font-size: 22px; font-weight: 800;
+  color: var(--text-dark); margin-bottom: 6px;
+}
+.step-sub {
+  font-size: 14px; color: var(--text-light);
+  line-height: 1.6; margin-bottom: 24px;
+}
+
+/* ── SECTION LABEL ── */
+.sect-label {
+  font-size: 12px; font-weight: 800;
+  color: var(--text-light); text-transform: uppercase;
+  letter-spacing: 0.05em; margin-bottom: 12px;
+}
+
+/* ── BOTTOM STICKY CTA ── */
+.cta-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 16px 20px 24px;
+  background: linear-gradient(to top, #fff 70%, transparent);
+  z-index: 30;
+}
+
+/* ══════════════════════════════
+   STEP 1 — SERVICE SELECTION
+══════════════════════════════ */
+.service-category {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.cat-chip {
+  padding: 7px 16px; border-radius: 20px;
+  border: 2px solid var(--border); background: #fff;
+  font-size: 12px; font-weight: 800; color: var(--text-light);
+  cursor: pointer; transition: all 0.15s;
+}
+.cat-chip.active {
+  background: var(--text-dark); border-color: var(--text-dark); color: #fff;
+}
+
+.service-list { display: flex; flex-direction: column; gap: 12px; }
+
+.service-card {
+  background: #fff; border: 2px solid var(--border);
+  border-radius: 18px; padding: 16px;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 14px;
+  position: relative;
+}
+.service-card:active { transform: scale(0.985); }
+.service-card.selected {
+  border-color: var(--primary);
+  background: #f0fdf8;
+}
+
+.service-emoji-wrap {
+  width: 50px; height: 50px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+
+.service-info { flex: 1; min-width: 0; }
+.service-name {
+  font-family: 'Sora',sans-serif;
+  font-size: 15px; font-weight: 800; color: var(--text-dark);
+  margin-bottom: 3px;
+}
+.service-meta {
+  display: flex; gap: 10px; flex-wrap: wrap;
+}
+.service-meta span {
+  font-size: 12px; font-weight: 600; color: var(--text-light);
+}
+.service-price {
+  font-family: 'Sora',sans-serif;
+  font-size: 15px; font-weight: 800; color: var(--primary);
+  flex-shrink: 0;
+}
+
+.selected-tick {
+  position: absolute; top: 10px; right: 10px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--primary);
+  display: none; align-items: center; justify-content: center;
+  color: #fff; font-size: 11px; font-weight: 800;
+}
+.service-card.selected .selected-tick { display: flex; }
+
+.ai-recommendation {
+  background: linear-gradient(135deg, #0f6e56, #1d9e75);
+  border-radius: 16px; padding: 16px; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+.ai-rec-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.ai-rec-label { font-size: 10px; font-weight: 800; color: rgba(255,255,255,0.75); text-transform: uppercase; margin-bottom: 3px; }
+.ai-rec-text { font-family: 'Sora',sans-serif; font-size: 14px; font-weight: 800; color: #fff; line-height: 1.4; }
+
+/* ══════════════════════════════
+   STEP 2 — DOCTOR SELECTION
+══════════════════════════════ */
+.doctor-filter-row {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding-bottom: 4px; margin-bottom: 18px;
+}
+.doctor-filter-row::-webkit-scrollbar { display: none; }
+
+.doc-filter-chip {
+  white-space: nowrap; padding: 7px 14px;
+  border-radius: 20px; border: 2px solid var(--border);
+  background: #fff; font-size: 12px; font-weight: 800;
+  color: var(--text-light); cursor: pointer; transition: all 0.15s;
+}
+.doc-filter-chip.active {
+  background: var(--text-dark); border-color: var(--text-dark); color: #fff;
+}
+
+.doctor-card {
+  background: #fff; border: 2px solid var(--border);
+  border-radius: 20px; padding: 18px;
+  margin-bottom: 12px; cursor: pointer;
+  transition: all 0.2s; position: relative;
+}
+.doctor-card:active { transform: scale(0.985); }
+.doctor-card.selected { border-color: var(--primary); background: #f0fdf8; }
+.doctor-card.selected .doc-select-tick { display: flex; }
+
+.doc-select-tick {
+  position: absolute; top: 14px; right: 14px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--primary);
+  display: none; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px; font-weight: 800;
+}
+
+.doctor-card-top {
+  display: flex; gap: 14px; align-items: flex-start;
+  margin-bottom: 14px;
+}
+.doc-avatar {
+  width: 54px; height: 54px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora',sans-serif; font-size: 18px; font-weight: 800;
+  color: #fff; flex-shrink: 0;
+}
+.doc-name {
+  font-family: 'Sora',sans-serif;
+  font-size: 15px; font-weight: 800; color: var(--text-dark); margin-bottom: 3px;
+}
+.doc-spec { font-size: 12px; color: var(--text-light); font-weight: 600; margin-bottom: 8px; }
+.doc-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.doc-stat {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 700; color: var(--text-dark);
+}
+
+.availability-chips {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.avail-chip {
+  padding: 5px 10px; border-radius: 10px;
+  font-size: 11px; font-weight: 800; cursor: pointer;
+  transition: all 0.15s;
+}
+.avail-chip.green { background: #d1fae5; color: #065f46; }
+.avail-chip.amber { background: #fef3c7; color: #92400e; }
+.avail-chip.grey  { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; text-decoration: line-through; }
+
+.doc-languages {
+  display: flex; gap: 6px; margin-top: 10px;
+}
+.lang-tag {
+  padding: 3px 8px; border-radius: 8px;
+  background: #f1f5f9; font-size: 10px; font-weight: 800; color: var(--text-light);
+}
+
+/* ══════════════════════════════
+   STEP 3 — DATE & TIME
+══════════════════════════════ */
+.cal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.cal-month {
+  font-family: 'Sora',sans-serif; font-size: 17px; font-weight: 800; color: var(--text-dark);
+}
+.cal-arrow {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--bg-light); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; cursor: pointer;
+}
+
+.cal-weekdays {
+  display: grid; grid-template-columns: repeat(7,1fr);
+  margin-bottom: 6px;
+}
+.cal-wd {
+  text-align: center; font-size: 10px; font-weight: 800;
+  color: var(--text-light); text-transform: uppercase; padding: 4px 0;
+}
+
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7,1fr);
+  gap: 3px; margin-bottom: 24px;
+}
+.cal-day {
+  aspect-ratio: 1; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: var(--text-dark);
+  cursor: pointer; transition: all 0.15s; position: relative;
+}
+.cal-day:hover:not(.disabled):not(.active) { background: #f0fdf8; }
+.cal-day.today { color: var(--primary); font-weight: 800; }
+.cal-day.today::after {
+  content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px; border-radius: 50%; background: var(--primary);
+}
+.cal-day.active {
+  background: var(--primary); color: #fff; font-weight: 800; border-radius: 12px;
+}
+.cal-day.disabled { color: #cbd5e1; cursor: not-allowed; }
+.cal-day.has-slot::before {
+  content: ''; position: absolute; top: 4px; right: 4px;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--primary-light);
+}
+.cal-day.active.has-slot::before { background: rgba(255,255,255,0.7); }
+.cal-day.empty { cursor: default; }
+
+.time-section-label {
+  font-size: 12px; font-weight: 800; color: var(--text-light);
+  text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;
+}
+.time-group { margin-bottom: 18px; }
+.time-group-name {
+  font-size: 12px; font-weight: 700; color: var(--text-light);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.time-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 8px;
+}
+.time-pill {
+  padding: 11px 6px; border-radius: 12px;
+  border: 2px solid var(--border); background: #fff;
+  font-size: 13px; font-weight: 800; color: var(--text-dark);
+  text-align: center; cursor: pointer; transition: all 0.15s;
+}
+.time-pill.active {
+  background: var(--primary); border-color: var(--primary); color: #fff;
+}
+.time-pill.unavail {
+  background: var(--bg-light); color: #cbd5e1;
+  cursor: not-allowed; text-decoration: line-through;
+}
+
+/* ══════════════════════════════
+   STEP 4 — PATIENT INFO
+══════════════════════════════ */
+.form-group { margin-bottom: 18px; }
+.form-label {
+  display: block; font-size: 12px; font-weight: 800;
+  color: var(--text-dark); margin-bottom: 8px;
+}
+.form-input {
+  width: 100%; padding: 15px 16px;
+  border: 2px solid var(--border); border-radius: 14px;
+  font-size: 15px; font-family: 'Plus Jakarta Sans',sans-serif;
+  font-weight: 600; color: var(--text-dark);
+  background: #fff; outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--primary-light); background: #f8fdfb; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.input-with-icon { position: relative; }
+.input-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 16px;
+}
+.input-with-icon .form-input { padding-left: 42px; }
+
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #fff; border: 2px solid var(--border);
+  border-radius: 14px; padding: 14px 16px;
+  margin-bottom: 18px;
+}
+.toggle-label { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+.toggle-sub { font-size: 12px; color: var(--text-light); font-weight: 600; }
+.toggle-switch {
+  width: 48px; height: 26px; border-radius: 13px;
+  background: #e2e8f0; position: relative; cursor: pointer;
+  transition: background 0.25s; flex-shrink: 0;
+}
+.toggle-switch.on { background: var(--primary); }
+.toggle-switch::after {
+  content: '';
+  position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  transition: left 0.25s;
+}
+.toggle-switch.on::after { left: 25px; }
+
+.concern-chips {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+}
+.concern-chip {
+  padding: 7px 14px; border-radius: 20px;
+  border: 2px solid var(--border); background: #fff;
+  font-size: 12px; font-weight: 700; color: var(--text-light);
+  cursor: pointer; transition: all 0.15s;
+}
+.concern-chip.active {
+  background: #d1fae5; border-color: var(--primary-light); color: var(--primary);
+}
+
+.insurance-card {
+  background: linear-gradient(135deg, #1e3a5f, #2563eb);
+  border-radius: 18px; padding: 16px 18px;
+  display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+}
+.ins-icon { font-size: 28px; flex-shrink: 0; }
+.ins-provider { font-family: 'Sora',sans-serif; font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 3px; }
+.ins-details { font-size: 12px; color: rgba(255,255,255,0.75); font-weight: 600; }
+.ins-coverage {
+  margin-left: auto;
+  font-family: 'Sora',sans-serif; font-size: 22px; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+}
+.ins-coverage-label { font-size: 10px; color: rgba(255,255,255,0.65); font-weight: 700; text-align: right; }
+
+/* ══════════════════════════════
+   STEP 5 — CONFIRMATION
+══════════════════════════════ */
+.confirm-hero {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  padding: 32px 20px 24px; color: #fff;
+}
+.confirm-check {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; margin-bottom: 16px;
+}
+.confirm-hero-title {
+  font-family: 'Sora',sans-serif; font-size: 22px; font-weight: 800;
+  margin-bottom: 6px;
+}
+.confirm-hero-sub { font-size: 14px; opacity: 0.9; font-weight: 600; }
+
+.confirm-section {
+  background: #fff; border: 2px solid var(--border);
+  border-radius: 20px; margin: 16px 20px 0; padding: 18px;
+}
+.confirm-section-title {
+  font-family: 'Sora',sans-serif; font-size: 14px; font-weight: 800;
+  color: var(--text-dark); margin-bottom: 14px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.confirm-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.confirm-row:last-child { margin-bottom: 0; }
+.confirm-key {
+  font-size: 13px; font-weight: 600; color: var(--text-light);
+}
+.confirm-val {
+  font-size: 13px; font-weight: 800; color: var(--text-dark); text-align: right;
+}
+
+.confirm-cost-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0;
+}
+.cost-label { font-size: 13px; font-weight: 700; color: var(--text-light); }
+.cost-val   { font-size: 13px; font-weight: 800; color: var(--text-dark); }
+.cost-divider { border: none; border-top: 1px dashed var(--border); }
+.cost-total-label { font-family: 'Sora',sans-serif; font-size: 15px; font-weight: 800; color: var(--text-dark); }
+.cost-total-val   { font-family: 'Sora',sans-serif; font-size: 18px; font-weight: 800; color: var(--primary); }
+
+.reminders-row {
+  display: flex; gap: 10px; margin: 14px 20px 0;
+}
+.reminder-tile {
+  flex: 1; background: #fff; border: 2px solid var(--border);
+  border-radius: 16px; padding: 14px;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; cursor: pointer; transition: all 0.15s;
+}
+.reminder-tile.on { background: #d1fae5; border-color: var(--primary-light); }
+.reminder-icon { font-size: 22px; }
+.reminder-label { font-size: 11px; font-weight: 800; color: var(--text-dark); text-align: center; }
+.reminder-sub { font-size: 10px; color: var(--text-light); font-weight: 600; }
+
+/* ══════════════════════════════
+   BOOKED SUCCESS
+══════════════════════════════ */
+.success-screen {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  height: 100%; padding: 32px 24px;
+  background: #fff; text-align: center;
+}
+.success-anim {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 46px; margin-bottom: 28px;
+  box-shadow: 0 16px 48px rgba(15,110,86,0.3);
+  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.success-title {
+  font-family: 'Sora',sans-serif; font-size: 26px; font-weight: 800;
+  color: var(--text-dark); margin-bottom: 10px;
+}
+.success-sub {
+  font-size: 15px; color: var(--text-light); line-height: 1.6;
+  margin-bottom: 32px; max-width: 280px;
+}
+.success-ref {
+  background: var(--bg-light); border: 2px solid var(--border);
+  border-radius: 14px; padding: 14px 24px; margin-bottom: 32px;
+}
+.success-ref-label { font-size: 11px; font-weight: 800; color: var(--text-light); text-transform: uppercase; margin-bottom: 4px; }
+.success-ref-num { font-family: 'Sora',sans-serif; font-size: 20px; font-weight: 800; color: var(--text-dark); letter-spacing: 0.05em; }
+.success-actions { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+
+@media (max-width: 480px) {
+  body { padding: 20px 10px; }
+  .phone { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <div class="screens-wrapper">
+
+        <!-- ╔══════════════════════════════════╗
+             ║  STEP 1 — SERVICE SELECTION      ║
+             ╚══════════════════════════════════╝ -->
+        <div class="screen-view active" id="step1">
+
+          <div class="top-nav" onclick="goto('Appointments View.html')">
+            <button class="back-btn">←</button>
+            <div class="page-title">New Appointment</div>
+            <div style="width:36px;"></div>
+          </div>
+
+          <!-- Stepper -->
+          <div class="stepper">
+            <div class="stepper-steps">
+              <div class="step-bubble active" id="b1">1</div>
+              <div class="step-line" id="l1"></div>
+              <div class="step-bubble" id="b2">2</div>
+              <div class="step-line" id="l2"></div>
+              <div class="step-bubble" id="b3">3</div>
+              <div class="step-line" id="l3"></div>
+              <div class="step-bubble" id="b4">4</div>
+              <div class="step-line" id="l4"></div>
+              <div class="step-bubble" id="b5">5</div>
+            </div>
+            <div class="stepper-labels">
+              <div class="step-label active">Service</div>
+              <div class="step-label">Doctor</div>
+              <div class="step-label">Date</div>
+              <div class="step-label">Info</div>
+              <div class="step-label">Review</div>
+            </div>
+          </div>
+
+          <div class="screen-content">
+            <div class="step-body">
+
+              <h2 class="step-heading">What service do you need?</h2>
+              <p class="step-sub">Select a treatment to get personalised doctor and slot recommendations.</p>
+
+              <!-- AI Recommendation Banner -->
+              <div class="ai-recommendation">
+                <div class="ai-rec-icon">🤖</div>
+                <div>
+                  <div class="ai-rec-label">AI Recommendation</div>
+                  <div class="ai-rec-text">Based on your last scan, a Teeth Cleaning is recommended within 2 weeks</div>
+                </div>
+              </div>
+
+              <!-- Category Filter -->
+              <div class="service-category">
+                <div class="cat-chip active" onclick="setCat(this)">All</div>
+                <div class="cat-chip" onclick="setCat(this)">Preventive</div>
+                <div class="cat-chip" onclick="setCat(this)">Cosmetic</div>
+                <div class="cat-chip" onclick="setCat(this)">Restorative</div>
+                <div class="cat-chip" onclick="setCat(this)">Emergency</div>
+              </div>
+
+              <div class="sect-label">Available Services</div>
+              <div class="service-list">
+
+                <div class="service-card selected" onclick="selectService(this)">
+                  <div class="selected-tick">✓</div>
+                  <div class="service-emoji-wrap" style="background:#d1fae5;">🦷</div>
+                  <div class="service-info">
+                    <div class="service-name">Teeth Cleaning</div>
+                    <div class="service-meta">
+                      <span>⏱ 45 min</span>
+                      <span>🟢 Preventive</span>
+                    </div>
+                  </div>
+                  <div class="service-price">AED 250</div>
+                </div>
+
+                <div class="service-card" onclick="selectService(this)">
+                  <div class="selected-tick">✓</div>
+                  <div class="service-emoji-wrap" style="background:#fef3c7;">😬</div>
+                  <div class="service-info">
+                    <div class="service-name">Teeth Whitening</div>
+                    <div class="service-meta">
+                      <span>⏱ 90 min</span>
+                      <span>✨ Cosmetic</span>
+                    </div>
+                  </div>
+                  <div class="service-price">AED 1,500</div>
+                </div>
+
+                <div class="service-card" onclick="selectService(this)">
+                  <div class="selected-tick">✓</div>
+                  <div class="service-emoji-wrap" style="background:#dbeafe;">🩻</div>
+                  <div class="service-info">
+                    <div class="service-name">Dental X-Ray</div>
+                    <div class="service-meta">
+                      <span>⏱ 20 min</span>
+                      <span>🔵 Diagnostic</span>
+                    </div>
+                  </div>
+                  <div class="service-price">AED 180</div>
+                </div>
+
+                <div class="service-card" onclick="selectService(this)">
+                  <div class="selected-tick">✓</div>
+                  <div class="service-emoji-wrap" style="background:#fce7f3;">💉</div>
+                  <div class="service-info">
+                    <div class="service-name">Root Canal</div>
+                    <div class="service-meta">
+                      <span>⏱ 120 min</span>
+                      <span>🔴 Restorative</span>
+                    </div>
+                  </div>
+                  <div class="service-price">AED 1,800</div>
+                </div>
+
+                <div class="service-card" onclick="selectService(this)">
+                  <div class="selected-tick">✓</div>
+                  <div class="service-emoji-wrap" style="background:#e9d5ff;">🦷</div>
+                  <div class="service-info">
+                    <div class="service-name">Dental Filling</div>
+                    <div class="service-meta">
+                      <span>⏱ 45 min</span>
+                      <span>🟣 Restorative</span>
+                    </div>
+                  </div>
+                  <div class="service-price">AED 400</div>
+                </div>
+
+                <div class="service-card" onclick="selectService(this)">
+                  <div class="selected-tick">✓</div>
+                  <div class="service-emoji-wrap" style="background:#ffedd5;">😁</div>
+                  <div class="service-info">
+                    <div class="service-name">Porcelain Veneers</div>
+                    <div class="service-meta">
+                      <span>⏱ 2-3 visits</span>
+                      <span>✨ Cosmetic</span>
+                    </div>
+                  </div>
+                  <div class="service-price">AED 2,500</div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-bar">
+            <button class="btn-primary" onclick="goTo('step2')">Continue — Choose Doctor →</button>
+          </div>
+        </div>
+
+        <!-- ╔══════════════════════════════════╗
+             ║  STEP 2 — DOCTOR SELECTION       ║
+             ╚══════════════════════════════════╝ -->
+        <div class="screen-view" id="step2">
+
+          <div class="top-nav">
+            <button class="back-btn" onclick="goTo('step1')">←</button>
+            <div class="page-title">Choose Doctor</div>
+            <div style="width:36px;"></div>
+          </div>
+
+          <div class="stepper">
+            <div class="stepper-steps">
+              <div class="step-bubble done">✓</div>
+              <div class="step-line done"></div>
+              <div class="step-bubble active">2</div>
+              <div class="step-line"></div>
+              <div class="step-bubble">3</div>
+              <div class="step-line"></div>
+              <div class="step-bubble">4</div>
+              <div class="step-line"></div>
+              <div class="step-bubble">5</div>
+            </div>
+            <div class="stepper-labels">
+              <div class="step-label">Service</div>
+              <div class="step-label active">Doctor</div>
+              <div class="step-label">Date</div>
+              <div class="step-label">Info</div>
+              <div class="step-label">Review</div>
+            </div>
+          </div>
+
+          <div class="screen-content">
+            <div class="step-body">
+              <h2 class="step-heading">Select your doctor</h2>
+              <p class="step-sub">Showing available dentists for <strong>Teeth Cleaning</strong> in Dubai.</p>
+
+              <div class="doctor-filter-row">
+                <div class="doc-filter-chip active" onclick="setDocFilter(this)">All</div>
+                <div class="doc-filter-chip" onclick="setDocFilter(this)">Highest Rated</div>
+                <div class="doc-filter-chip" onclick="setDocFilter(this)">Earliest Available</div>
+                <div class="doc-filter-chip" onclick="setDocFilter(this)">Female Doctor</div>
+                <div class="doc-filter-chip" onclick="setDocFilter(this)">Arabic Speaking</div>
+              </div>
+
+              <!-- Doctor 1 -->
+              <div class="doctor-card selected" onclick="selectDoc(this)">
+                <div class="doc-select-tick">✓</div>
+                <div class="doctor-card-top">
+                  <div class="doc-avatar" style="background: linear-gradient(135deg,#0f6e56,#1d9e75);">SA</div>
+                  <div style="flex:1;">
+                    <div class="doc-name">Dr. Sarah Al-Mansoori</div>
+                    <div class="doc-spec">General Dentist · BDS, MSc · 8 yrs exp</div>
+                    <div class="doc-stats">
+                      <div class="doc-stat">⭐ 4.9 <span style="color:var(--text-light); font-weight:600;">(312)</span></div>
+                      <div class="doc-stat">🏥 Dubai Marina</div>
+                    </div>
+                    <div class="doc-languages">
+                      <div class="lang-tag">🇦🇪 Arabic</div>
+                      <div class="lang-tag">🇬🇧 English</div>
+                    </div>
+                  </div>
+                </div>
+                <div style="margin-bottom:10px;">
+                  <div class="sect-label" style="margin-bottom:8px;">Next Available</div>
+                  <div class="availability-chips">
+                    <div class="avail-chip green">Today 10:30 AM</div>
+                    <div class="avail-chip green">Today 2:00 PM</div>
+                    <div class="avail-chip amber">Thu 9:00 AM</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Doctor 2 -->
+              <div class="doctor-card" onclick="selectDoc(this)">
+                <div class="doc-select-tick">✓</div>
+                <div class="doctor-card-top">
+                  <div class="doc-avatar" style="background: linear-gradient(135deg,#7c3aed,#a78bfa);">NK</div>
+                  <div style="flex:1;">
+                    <div class="doc-name">Dr. Nadia Khalil</div>
+                    <div class="doc-spec">Cosmetic Dentist · BDS, Dip Cosm · 12 yrs exp</div>
+                    <div class="doc-stats">
+                      <div class="doc-stat">⭐ 4.8 <span style="color:var(--text-light); font-weight:600;">(198)</span></div>
+                      <div class="doc-stat">🏥 JBR Clinic</div>
+                    </div>
+                    <div class="doc-languages">
+                      <div class="lang-tag">🇦🇪 Arabic</div>
+                      <div class="lang-tag">🇬🇧 English</div>
+                      <div class="lang-tag">🇫🇷 French</div>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div class="sect-label" style="margin-bottom:8px;">Next Available</div>
+                  <div class="availability-chips">
+                    <div class="avail-chip amber">Fri 2:00 PM</div>
+                    <div class="avail-chip amber">Sat 10:00 AM</div>
+                    <div class="avail-chip grey">Mon — Full</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Doctor 3 -->
+              <div class="doctor-card" onclick="selectDoc(this)">
+                <div class="doc-select-tick">✓</div>
+                <div class="doctor-card-top">
+                  <div class="doc-avatar" style="background: linear-gradient(135deg,#dc2626,#f87171);">RM</div>
+                  <div style="flex:1;">
+                    <div class="doc-name">Dr. Rami Mustafa</div>
+                    <div class="doc-spec">Orthodontist · BDS, MOrth · 6 yrs exp</div>
+                    <div class="doc-stats">
+                      <div class="doc-stat">⭐ 4.7 <span style="color:var(--text-light); font-weight:600;">(89)</span></div>
+                      <div class="doc-stat">🏥 Business Bay</div>
+                    </div>
+                    <div class="doc-languages">
+                      <div class="lang-tag">🇦🇪 Arabic</div>
+                      <div class="lang-tag">🇬🇧 English</div>
+                      <div class="lang-tag">🇹🇷 Turkish</div>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div class="sect-label" style="margin-bottom:8px;">Next Available</div>
+                  <div class="availability-chips">
+                    <div class="avail-chip green">Tomorrow 11:00 AM</div>
+                    <div class="avail-chip green">Thu 3:30 PM</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="cta-bar">
+            <button class="btn-primary" onclick="goTo('step3')">Continue — Pick Date & Time →</button>
+          </div>
+        </div>
+
+        <!-- ╔══════════════════════════════════╗
+             ║  STEP 3 — DATE & TIME            ║
+             ╚══════════════════════════════════╝ -->
+        <div class="screen-view" id="step3">
+
+          <div class="top-nav">
+            <button class="back-btn" onclick="goTo('step2')">←</button>
+            <div class="page-title">Date & Time</div>
+            <div style="width:36px;"></div>
+          </div>
+
+          <div class="stepper">
+            <div class="stepper-steps">
+              <div class="step-bubble done">✓</div>
+              <div class="step-line done"></div>
+              <div class="step-bubble done">✓</div>
+              <div class="step-line done"></div>
+              <div class="step-bubble active">3</div>
+              <div class="step-line"></div>
+              <div class="step-bubble">4</div>
+              <div class="step-line"></div>
+              <div class="step-bubble">5</div>
+            </div>
+            <div class="stepper-labels">
+              <div class="step-label">Service</div>
+              <div class="step-label">Doctor</div>
+              <div class="step-label active">Date</div>
+              <div class="step-label">Info</div>
+              <div class="step-label">Review</div>
+            </div>
+          </div>
+
+          <div class="screen-content">
+            <div class="step-body">
+              <h2 class="step-heading">Pick a date & time</h2>
+              <p class="step-sub">Dr. Sarah Al-Mansoori · Dubai Marina Clinic</p>
+
+              <!-- Calendar -->
+              <div style="background:#fff; border:2px solid var(--border); border-radius:20px; padding:18px; margin-bottom:24px;">
+                <div class="cal-header">
+                  <button class="cal-arrow">‹</button>
+                  <div class="cal-month">May 2026</div>
+                  <button class="cal-arrow">›</button>
+                </div>
+                <div class="cal-weekdays">
+                  <div class="cal-wd">Su</div><div class="cal-wd">Mo</div>
+                  <div class="cal-wd">Tu</div><div class="cal-wd">We</div>
+                  <div class="cal-wd">Th</div><div class="cal-wd">Fr</div>
+                  <div class="cal-wd">Sa</div>
+                </div>
+                <div class="cal-grid">
+                  <!-- Row 1 -->
+                  <div class="cal-day empty"></div>
+                  <div class="cal-day empty"></div>
+                  <div class="cal-day empty"></div>
+                  <div class="cal-day empty"></div>
+                  <div class="cal-day today has-slot" onclick="pickDay(this)">1</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">2</div>
+                  <div class="cal-day disabled">3</div>
+                  <!-- Row 2 -->
+                  <div class="cal-day disabled">4</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">5</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">6</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">7</div>
+                  <div class="cal-day active has-slot" onclick="pickDay(this)">8</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">9</div>
+                  <div class="cal-day disabled">10</div>
+                  <!-- Row 3 -->
+                  <div class="cal-day disabled">11</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">12</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">13</div>
+                  <div class="cal-day" onclick="pickDay(this)">14</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">15</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">16</div>
+                  <div class="cal-day disabled">17</div>
+                  <!-- Row 4 -->
+                  <div class="cal-day disabled">18</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">19</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">20</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">21</div>
+                  <div class="cal-day" onclick="pickDay(this)">22</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">23</div>
+                  <div class="cal-day disabled">24</div>
+                  <!-- Row 5 -->
+                  <div class="cal-day disabled">25</div>
+                  <div class="cal-day" onclick="pickDay(this)">26</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">27</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">28</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">29</div>
+                  <div class="cal-day has-slot" onclick="pickDay(this)">30</div>
+                  <div class="cal-day disabled">31</div>
+                </div>
+              </div>
+
+              <!-- Time Slots -->
+              <div class="time-group">
+                <div class="time-group-name">🌅 Morning</div>
+                <div class="time-grid">
+                  <div class="time-pill unavail">9:00 AM</div>
+                  <div class="time-pill active" onclick="pickTime(this)">10:30 AM</div>
+                  <div class="time-pill" onclick="pickTime(this)">11:00 AM</div>
+                </div>
+              </div>
+              <div class="time-group">
+                <div class="time-group-name">☀️ Afternoon</div>
+                <div class="time-grid">
+                  <div class="time-pill" onclick="pickTime(this)">12:30 PM</div>
+                  <div class="time-pill unavail">1:30 PM</div>
+                  <div class="time-pill" onclick="pickTime(this)">2:00 PM</div>
+                  <div class="time-pill" onclick="pickTime(this)">3:30 PM</div>
+                  <div class="time-pill unavail">4:00 PM</div>
+                  <div class="time-pill" onclick="pickTime(this)">4:30 PM</div>
+                </div>
+              </div>
+              <div class="time-group">
+                <div class="time-group-name">🌆 Evening</div>
+                <div class="time-grid">
+                  <div class="time-pill" onclick="pickTime(this)">5:30 PM</div>
+                  <div class="time-pill" onclick="pickTime(this)">6:00 PM</div>
+                  <div class="time-pill unavail">7:00 PM</div>
+                </div>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-light); font-weight:600; margin-top:4px;">
+                <div style="display:flex; gap:14px;">
+                  <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--primary);display:inline-block;"></span> Selected</span>
+                  <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#f1f5f9;display:inline-block;"></span> Unavailable</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-bar">
+            <button class="btn-primary" onclick="goTo('step4')">Continue — Your Details →</button>
+          </div>
+        </div>
+
+        <!-- ╔══════════════════════════════════╗
+             ║  STEP 4 — PATIENT INFO           ║
+             ╚══════════════════════════════════╝ -->
+        <div class="screen-view" id="step4">
+
+          <div class="top-nav">
+            <button class="back-btn" onclick="goTo('step3')">←</button>
+            <div class="page-title">Your Details</div>
+            <div style="width:36px;"></div>
+          </div>
+
+          <div class="stepper">
+            <div class="stepper-steps">
+              <div class="step-bubble done">✓</div>
+              <div class="step-line done"></div>
+              <div class="step-bubble done">✓</div>
+              <div class="step-line done"></div>
+              <div class="step-bubble done">✓</div>
+              <div class="step-line done"></div>
+              <div class="step-bubble active">4</div>
+              <div class="step-line"></div>
+              <div class="step-bubble">5</div>
+            </div>
+            <div class="stepper-labels">
+              <div class="step-label">Service</div>
+              <div class="step-label">Doctor</div>
+              <div class="step-label">Date</div>
+              <div class="step-label active">Info</div>
+              <div class="step-label">Review</div>
+            </div>
+          </div>
+
+          <div class="screen-content">
+            <div class="step-body">
+              <h2 class="step-heading">Complete your details</h2>
+              <p class="step-sub">We've pre-filled from your profile. Please confirm and add any notes.</p>
+
+              <div class="sect-label">Personal Information</div>
+
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <div class="input-with-icon">
+                  <span class="input-icon">👤</span>
+                  <input class="form-input" type="text" value="Jamal Hassan Hashmi">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Date of Birth</label>
+                  <input class="form-input" type="text" value="14 Jun 1975">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Emirates ID</label>
+                  <input class="form-input" type="text" placeholder="784-XXXX-XXXXXXX-X">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <div class="input-with-icon">
+                  <span class="input-icon">📱</span>
+                  <input class="form-input" type="tel" value="+971 50 123 4567">
+                </div>
+              </div>
+
+              <!-- Insurance Card -->
+              <div class="sect-label" style="margin-top:4px;">Insurance Coverage</div>
+              <div class="insurance-card">
+                <div class="ins-icon">🛡️</div>
+                <div style="flex:1;">
+                  <div class="ins-provider">Daman Health Insurance</div>
+                  <div class="ins-details">Policy #DHI-2024-887712 · Active</div>
+                </div>
+                <div>
+                  <div class="ins-coverage">40%</div>
+                  <div class="ins-coverage-label">Coverage</div>
+                </div>
+              </div>
+
+              <!-- Concerns -->
+              <div class="sect-label">Current Concerns (optional)</div>
+              <div class="concern-chips">
+                <div class="concern-chip active" onclick="toggleConcern(this)">Sensitivity</div>
+                <div class="concern-chip" onclick="toggleConcern(this)">Gum pain</div>
+                <div class="concern-chip" onclick="toggleConcern(this)">Bad breath</div>
+                <div class="concern-chip" onclick="toggleConcern(this)">Bleeding</div>
+                <div class="concern-chip" onclick="toggleConcern(this)">Discomfort</div>
+                <div class="concern-chip" onclick="toggleConcern(this)">Other</div>
+              </div>
+
+              <!-- Notes -->
+              <div class="form-group">
+                <label class="form-label">Additional Notes for Doctor</label>
+                <textarea class="form-input" rows="3" style="resize:none; line-height:1.6;" placeholder="e.g. I'm anxious about injections, please be gentle..."></textarea>
+              </div>
+
+              <!-- Toggles -->
+              <div class="sect-label">Preferences</div>
+
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-label">Send appointment reminders</div>
+                  <div class="toggle-sub">SMS & app notifications</div>
+                </div>
+                <div class="toggle-switch on" onclick="this.classList.toggle('on')"></div>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-label">First visit to this doctor</div>
+                  <div class="toggle-sub">We'll share your health passport</div>
+                </div>
+                <div class="toggle-switch" onclick="this.classList.toggle('on')"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="cta-bar">
+            <button class="btn-primary" onclick="goTo('step5')">Continue — Review Booking →</button>
+          </div>
+        </div>
+
+        <!-- ╔══════════════════════════════════╗
+             ║  STEP 5 — REVIEW & CONFIRM       ║
+             ╚══════════════════════════════════╝ -->
+        <div class="screen-view" id="step5">
+
+          <div class="top-nav">
+            <button class="back-btn" onclick="goTo('step4')">←</button>
+            <div class="page-title">Review Booking</div>
+            <div style="width:36px;"></div>
+          </div>
+
+          <div class="stepper">
+            <div class="stepper-steps">
+              <div class="step-bubble done">✓</div>
+              <div class="step-line done"></div>
+              <div class="step-bubble done">✓</div>
+              <div class="step-line done"></div>
+              <div class="step-bubble done">✓</div>
+              <div class="step-line done"></div>
+              <div class="step-bubble done">✓</div>
+              <div class="step-line done"></div>
+              <div class="step-bubble active">5</div>
+            </div>
+            <div class="stepper-labels">
+              <div class="step-label">Service</div>
+              <div class="step-label">Doctor</div>
+              <div class="step-label">Date</div>
+              <div class="step-label">Info</div>
+              <div class="step-label active">Review</div>
+            </div>
+          </div>
+
+          <div class="screen-content">
+
+            <!-- Confirm Hero -->
+            <div class="confirm-hero">
+              <div class="confirm-check">📋</div>
+              <div class="confirm-hero-title">Almost there!</div>
+              <div class="confirm-hero-sub">Review your booking details before confirming</div>
+            </div>
+
+            <!-- Appointment Details -->
+            <div class="confirm-section">
+              <div class="confirm-section-title">🦷 Appointment Details</div>
+              <div class="confirm-row">
+                <div class="confirm-key">Service</div>
+                <div class="confirm-val">Teeth Cleaning</div>
+              </div>
+              <div class="confirm-row">
+                <div class="confirm-key">Type</div>
+                <div class="confirm-val">Routine Scaling & Polish</div>
+              </div>
+              <div class="confirm-row">
+                <div class="confirm-key">Duration</div>
+                <div class="confirm-val">45 minutes</div>
+              </div>
+            </div>
+
+            <!-- Doctor -->
+            <div class="confirm-section">
+              <div class="confirm-section-title">👩‍⚕️ Doctor</div>
+              <div class="confirm-row">
+                <div class="confirm-key">Name</div>
+                <div class="confirm-val">Dr. Sarah Al-Mansoori</div>
+              </div>
+              <div class="confirm-row">
+                <div class="confirm-key">Specialty</div>
+                <div class="confirm-val">General Dentistry</div>
+              </div>
+              <div class="confirm-row">
+                <div class="confirm-key">Clinic</div>
+                <div class="confirm-val">Dubai Marina Tower 3</div>
+              </div>
+            </div>
+
+            <!-- Date & Time -->
+            <div class="confirm-section">
+              <div class="confirm-section-title">📅 Date & Time</div>
+              <div class="confirm-row">
+                <div class="confirm-key">Date</div>
+                <div class="confirm-val">Thursday, 8 May 2026</div>
+              </div>
+              <div class="confirm-row">
+                <div class="confirm-key">Time</div>
+                <div class="confirm-val">10:30 AM</div>
+              </div>
+              <div class="confirm-row">
+                <div class="confirm-key">Arrive by</div>
+                <div class="confirm-val" style="color:var(--accent);">10:20 AM (10 min early)</div>
+              </div>
+            </div>
+
+            <!-- Cost Breakdown -->
+            <div class="confirm-section">
+              <div class="confirm-section-title">💰 Cost Breakdown</div>
+              <div class="confirm-cost-row">
+                <div class="cost-label">Base Price</div>
+                <div class="cost-val">AED 250</div>
+              </div>
+              <div class="confirm-cost-row">
+                <div class="cost-label">DHA Insurance (40%)</div>
+                <div class="cost-val" style="color:var(--primary);">− AED 100</div>
+              </div>
+              <div class="confirm-cost-row">
+                <div class="cost-label">Loyalty Discount (5%)</div>
+                <div class="cost-val" style="color:var(--primary);">− AED 7.50</div>
+              </div>
+              <hr class="cost-divider">
+              <div class="confirm-cost-row">
+                <div class="cost-total-label">You Pay</div>
+                <div class="cost-total-val">AED 142.50</div>
+              </div>
+            </div>
+
+            <!-- Reminders -->
+            <div style="padding: 16px 20px 0;">
+              <div class="sect-label">Set Reminders</div>
+              <div class="reminders-row">
+                <div class="reminder-tile on" onclick="this.classList.toggle('on')">
+                  <div class="reminder-icon">📱</div>
+                  <div class="reminder-label">App Notif</div>
+                  <div class="reminder-sub">1 day before</div>
+                </div>
+                <div class="reminder-tile on" onclick="this.classList.toggle('on')">
+                  <div class="reminder-icon">💬</div>
+                  <div class="reminder-label">SMS</div>
+                  <div class="reminder-sub">2 hrs before</div>
+                </div>
+                <div class="reminder-tile" onclick="this.classList.toggle('on')">
+                  <div class="reminder-icon">📧</div>
+                  <div class="reminder-label">Email</div>
+                  <div class="reminder-sub">1 day before</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cancellation Policy -->
+            <div style="margin: 16px 20px 0; background:#fef3c7; border:2px solid #fde68a; border-radius:16px; padding:14px;">
+              <div style="font-size:12px; font-weight:800; color:#92400e; margin-bottom:4px;">⚠️ Cancellation Policy</div>
+              <div style="font-size:12px; color:#92400e; line-height:1.6;">Free cancellation up to 4 hours before the appointment. Late cancellations may incur a fee of AED 50.</div>
+            </div>
+
+            <div style="height: 100px;"></div>
+          </div>
+
+          <div class="cta-bar">
+            <button class="btn-primary" onclick="goTo('success')" style="margin-bottom:10px;">✓ Confirm Appointment</button>
+            <button class="btn-secondary" onclick="goto('main_page.html')">← Leave & Go Back</button>
+          </div>
+        </div>
+
+        <!-- ╔══════════════════════════════════╗
+             ║  SUCCESS SCREEN                  ║
+             ╚══════════════════════════════════╝ -->
+        <div class="screen-view" id="success">
+          <div class="success-screen">
+            <div class="success-anim">✅</div>
+            <div class="success-title">Appointment Booked!</div>
+            <div class="success-sub">Your teeth cleaning with Dr. Sarah Al-Mansoori is confirmed for Thu, 8 May 2026 at 10:30 AM.</div>
+
+            <div class="success-ref">
+              <div class="success-ref-label">Booking Reference</div>
+              <div class="success-ref-num">#DC-2026-0508</div>
+            </div>
+
+            <!-- Quick actions -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; margin-bottom:20px;">
+              <div style="background:var(--bg-light); border:2px solid var(--border); border-radius:16px; padding:14px; text-align:center; cursor:pointer;">
+                <div style="font-size:24px; margin-bottom:6px;">📅</div>
+                <div style="font-size:12px; font-weight:800; color:var(--text-dark);">Add to Calendar</div>
+              </div>
+              <div style="background:var(--bg-light); border:2px solid var(--border); border-radius:16px; padding:14px; text-align:center; cursor:pointer;">
+                <div style="font-size:24px; margin-bottom:6px;">📍</div>
+                <div style="font-size:12px; font-weight:800; color:var(--text-dark);">Get Directions</div>
+              </div>
+              <div style="background:var(--bg-light); border:2px solid var(--border); border-radius:16px; padding:14px; text-align:center; cursor:pointer;">
+                <div style="font-size:24px; margin-bottom:6px;">💬</div>
+                <div style="font-size:12px; font-weight:800; color:var(--text-dark);">Message Doctor</div>
+              </div>
+              <div style="background:var(--bg-light); border:2px solid var(--border); border-radius:16px; padding:14px; text-align:center; cursor:pointer;">
+                <div style="font-size:24px; margin-bottom:6px;">🔄</div>
+                <div style="font-size:12px; font-weight:800; color:var(--text-dark);">Reschedule</div>
+              </div>
+            </div>
+
+            <div class="success-actions">
+              <button class="btn-primary" onclick="goTo('step1')">Book Another Appointment</button>
+              <button class="btn-secondary" onclick="goto('main_page.html')">Back to Home</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /screens-wrapper -->
+    </div><!-- /screen -->
+  </div><!-- /phone -->
+</div>
+
+<script>
+let current = 'step1';
+
+function goTo(id) {
+  const cur = document.getElementById(current);
+  const nxt = document.getElementById(id);
+  if (!nxt) return;
+  cur.classList.remove('active');
+  cur.classList.add('prev');
+  nxt.classList.remove('prev');
+  nxt.classList.add('active');
+  current = id;
+  const c = nxt.querySelector('.screen-content');
+  if (c) c.scrollTop = 0;
+  setTimeout(() => cur.classList.remove('prev'), 400);
+}
+
+/* Step 1 helpers */
+function setCat(el) {
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+function selectService(el) {
+  document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+/* Step 2 helpers */
+function setDocFilter(el) {
+  document.querySelectorAll('.doc-filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+function selectDoc(el) {
+  document.querySelectorAll('.doctor-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+/* Step 3 helpers */
+function pickDay(el) {
+  if (el.classList.contains('disabled') || el.classList.contains('empty')) return;
+  document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+}
+function pickTime(el) {
+  if (el.classList.contains('unavail')) return;
+  document.querySelectorAll('.time-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* Step 4 helpers */
+function toggleConcern(el) { el.classList.toggle('active'); }
+
+
+  function goto(page){
+    location.href = "./" + page;
+  }
+</script>
+</body>
+</html>

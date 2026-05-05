@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Porcelain Veneers - Complete Smile Transformation</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --purple: #8b5cf6;
+  --purple-light: #a78bfa;
+  --gold: #f59e0b;
+  --gold-light: #fbbf24;
+  --blue: #3b82f6;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container {
+  max-width: 420px;
+  width: 100%;
+}
+
+.phone {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  background: #1a1a1a;
+  border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+  margin: 0 auto;
+  position: relative;
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px;
+  z-index: 100;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 35px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.status-bar {
+  height: 44px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.status-time {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.status-icons {
+  display: flex;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.screens-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.screen-view.active {
+  display: flex;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.screen-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.screen-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.top-nav {
+  padding: 16px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+}
+
+.page-title {
+  flex: 1;
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.section-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin: 24px 0 14px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border: none;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+  transition: transform 0.2s;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 16px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+/* Hero Section */
+.hero-section {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  padding: 32px 20px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 300px;
+  height: 300px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.25);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  line-height: 1.2;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-subtitle {
+  font-size: 16px;
+  opacity: 0.95;
+  line-height: 1.6;
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 12px;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+/* Overview Section */
+.overview-section {
+  padding: 24px 20px 100px;
+}
+
+.info-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.info-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.info-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.info-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.info-description {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+.highlight-box {
+  background: linear-gradient(to right, #fef3c7, #fff);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.highlight-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.highlight-text {
+  font-size: 15px;
+  color: var(--text-dark);
+  line-height: 1.6;
+}
+
+/* Before After Comparison */
+.comparison-section {
+  padding: 0 20px 100px;
+}
+
+.comparison-container {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.comparison-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.comparison-item {
+  text-align: center;
+}
+
+.comparison-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-light);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.comparison-image {
+  width: 100%;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, var(--bg-light), #e2e8f0);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56px;
+  margin-bottom: 10px;
+  border: 2px solid var(--border);
+}
+
+.comparison-features {
+  list-style: none;
+  padding: 0;
+}
+
+.comparison-features li {
+  font-size: 13px;
+  color: var(--text-dark);
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.comparison-features li::before {
+  content: '→';
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.slider-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.slider-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+  white-space: nowrap;
+}
+
+.slider {
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  position: relative;
+}
+
+.slider-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  border-radius: 4px;
+  width: 50%;
+}
+
+/* Candidate Assessment */
+.assessment-section {
+  padding: 0 20px 100px;
+}
+
+.question-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.question-header {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+}
+
+.answer-options {
+  display: grid;
+  gap: 10px;
+}
+
+.answer-option {
+  padding: 14px 16px;
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.answer-option:hover {
+  border-color: var(--gold);
+}
+
+.answer-option.selected {
+  background: linear-gradient(to right, #fef3c7, #fff);
+  border-color: var(--gold);
+}
+
+.radio-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.answer-option.selected .radio-btn {
+  border-color: var(--gold);
+}
+
+.answer-option.selected .radio-btn::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--gold);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.assessment-result {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 20px;
+  padding: 24px;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.result-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.result-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.result-subtitle {
+  font-size: 15px;
+  opacity: 0.95;
+  line-height: 1.6;
+}
+
+/* Treatment Steps */
+.steps-section {
+  padding: 0 20px 100px;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 40px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 28px;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -40px;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  z-index: 1;
+}
+
+.timeline-content {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.timeline-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.timeline-duration {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.timeline-description {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+/* Cost Breakdown */
+.cost-section {
+  padding: 0 20px 100px;
+}
+
+.cost-calculator {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.teeth-selector {
+  margin-bottom: 24px;
+}
+
+.teeth-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.tooth-btn {
+  aspect-ratio: 1;
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-light);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tooth-btn.selected {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.teeth-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-light);
+  text-align: center;
+}
+
+.cost-summary {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border-radius: 16px;
+  padding: 20px;
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+.cost-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.cost-row:last-child {
+  border-bottom: none;
+  padding-top: 14px;
+  margin-top: 8px;
+  border-top: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.cost-label {
+  font-size: 14px;
+}
+
+.cost-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cost-row:last-child .cost-value {
+  font-size: 24px;
+}
+
+.payment-options {
+  display: grid;
+  gap: 12px;
+}
+
+.payment-card {
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.payment-card.selected {
+  background: #fef3c7;
+  border-color: var(--gold);
+}
+
+.payment-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.payment-details {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+/* Smile Design Preview */
+.design-section {
+  padding: 0 20px 100px;
+}
+
+.design-options {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.design-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.design-card.selected {
+  border-color: var(--gold);
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.2);
+}
+
+.design-image {
+  width: 100%;
+  height: 180px;
+  background: linear-gradient(135deg, var(--bg-light), #e2e8f0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 72px;
+}
+
+.design-info {
+  padding: 18px;
+}
+
+.design-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.design-description {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.design-features {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.feature-pill {
+  padding: 5px 10px;
+  background: var(--bg-light);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.customization-panel {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.customization-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 16px;
+}
+
+.custom-option {
+  margin-bottom: 20px;
+}
+
+.custom-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.color-swatches {
+  display: flex;
+  gap: 10px;
+}
+
+.color-swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: all 0.2s;
+}
+
+.color-swatch.selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--gold);
+}
+
+.shape-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.shape-option {
+  padding: 12px;
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.shape-option.selected {
+  background: #fef3c7;
+  border-color: var(--gold);
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 20px 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <div class="screens-wrapper">
+        
+        <!-- ==================== SCREEN 1: TREATMENT OVERVIEW ==================== -->
+        <div class="screen-view active" id="overview">
+          <div class="top-nav">
+            <button class="back-btn" onclick="goto('main_page.html')">←</button>
+            <div class="page-title">Porcelain Veneers</div>
+            <button class="back-btn" style="background: transparent;">ℹ️</button>
+          </div>
+
+          <div class="screen-content">
+            <div class="hero-section">
+              <div class="hero-badge">
+                ✨ PREMIUM TREATMENT
+              </div>
+              <h1 class="hero-title">Complete Smile Transformation</h1>
+              <p class="hero-subtitle">
+                Transform your smile with custom-designed porcelain veneers. Natural-looking, long-lasting results.
+              </p>
+
+              <div class="hero-stats">
+                <div class="stat-item">
+                  <div class="stat-value">10+</div>
+                  <div class="stat-label">Years Lasting</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value">98%</div>
+                  <div class="stat-label">Satisfaction</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value">3-4</div>
+                  <div class="stat-label">Visits Required</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="overview-section">
+              <div class="section-title">What Are Veneers?</div>
+
+              <div class="info-card">
+                <div class="info-card-header">
+                  <div class="info-icon" style="background: #fef3c7;">✨</div>
+                  <div class="info-title">Thin Ceramic Shells</div>
+                </div>
+                <div class="info-description">
+                  Veneers are ultra-thin shells of medical-grade ceramic bonded to the front of your teeth, designed to match your natural teeth perfectly.
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="info-card-header">
+                  <div class="info-icon" style="background: #dcfce7;">🎨</div>
+                  <div class="info-title">Custom Designed</div>
+                </div>
+                <div class="info-description">
+                  Each veneer is custom-crafted to match your facial features, skin tone, and desired smile appearance. No two smiles are alike.
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="info-card-header">
+                  <div class="info-icon" style="background: #dbeafe;">🦷</div>
+                  <div class="info-title">Minimally Invasive</div>
+                </div>
+                <div class="info-description">
+                  Modern veneers require minimal tooth preparation, preserving most of your natural tooth structure while delivering dramatic results.
+                </div>
+              </div>
+
+              <div class="highlight-box">
+                <div class="highlight-title">Perfect For:</div>
+                <div class="highlight-text">
+                  Discolored teeth • Chipped or worn teeth • Gaps between teeth • Misaligned or uneven teeth • Permanently stained teeth
+                </div>
+              </div>
+
+              <button class="btn-primary" onclick="navigateTo('comparison')">See Before & After</button>
+              <button class="btn-secondary" style="margin-top: 12px;" onclick="navigateTo('assessment')">Am I a Candidate?</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 2: BEFORE & AFTER COMPARISON ==================== -->
+        <div class="screen-view" id="comparison">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('overview')">←</button>
+            <div class="page-title">Before & After</div>
+            <button class="back-btn" style="background: transparent;">📸</button>
+          </div>
+
+          <div class="screen-content comparison-section">
+            <div style="background: linear-gradient(to bottom, var(--gold), var(--gold-light)); padding: 20px; color: #fff; text-align: center;">
+              <div style="font-size: 14px; font-weight: 800; margin-bottom: 8px; opacity: 0.9;">TRANSFORMATION PREVIEW</div>
+              <div style="font-size: 16px; line-height: 1.5;">See how veneers can completely transform your smile</div>
+            </div>
+
+            <div style="padding: 20px;">
+              <div class="comparison-container">
+                <div class="comparison-title">Full Smile Makeover</div>
+                
+                <div class="comparison-grid">
+                  <div class="comparison-item">
+                    <div class="comparison-label">Before</div>
+                    <div class="comparison-image">😐</div>
+                    <ul class="comparison-features">
+                      <li>Discolored teeth</li>
+                      <li>Uneven alignment</li>
+                      <li>Visible gaps</li>
+                      <li>Chipped edges</li>
+                    </ul>
+                  </div>
+
+                  <div class="comparison-item">
+                    <div class="comparison-label">After</div>
+                    <div class="comparison-image">😁</div>
+                    <ul class="comparison-features">
+                      <li>Bright white smile</li>
+                      <li>Perfect alignment</li>
+                      <li>Uniform spacing</li>
+                      <li>Smooth edges</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="slider-control">
+                  <div class="slider-label">Before</div>
+                  <div class="slider">
+                    <div class="slider-fill"></div>
+                  </div>
+                  <div class="slider-label">After</div>
+                </div>
+              </div>
+
+              <div class="section-title">Real Patient Results</div>
+
+              <div class="comparison-container">
+                <div class="comparison-grid" style="margin-bottom: 14px;">
+                  <div class="comparison-item">
+                    <div class="comparison-label">Case 1 - Before</div>
+                    <div class="comparison-image" style="font-size: 48px;">📷</div>
+                  </div>
+                  <div class="comparison-item">
+                    <div class="comparison-label">Case 1 - After</div>
+                    <div class="comparison-image" style="font-size: 48px;">📷</div>
+                  </div>
+                </div>
+                <div style="font-size: 13px; color: var(--text-light); text-align: center;">8 veneers • Natural white • 6 weeks treatment</div>
+              </div>
+
+              <div class="comparison-container">
+                <div class="comparison-grid" style="margin-bottom: 14px;">
+                  <div class="comparison-item">
+                    <div class="comparison-label">Case 2 - Before</div>
+                    <div class="comparison-image" style="font-size: 48px;">📷</div>
+                  </div>
+                  <div class="comparison-item">
+                    <div class="comparison-label">Case 2 - After</div>
+                    <div class="comparison-image" style="font-size: 48px;">📷</div>
+                  </div>
+                </div>
+                <div style="font-size: 13px; color: var(--text-light); text-align: center;">6 veneers • Hollywood white • 4 weeks treatment</div>
+              </div>
+
+              <button class="btn-primary" onclick="navigateTo('design')">Design My Smile</button>
+              <button class="btn-secondary" style="margin-top: 12px;" onclick="navigateTo('assessment')">Check Eligibility</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 3: CANDIDATE ASSESSMENT ==================== -->
+        <div class="screen-view" id="assessment">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('overview')">←</button>
+            <div class="page-title">Eligibility Assessment</div>
+          </div>
+
+          <div class="screen-content assessment-section">
+            <div style="background: var(--bg-light); padding: 18px 20px; border-bottom: 2px solid var(--border);">
+              <div style="font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 6px;">QUICK ASSESSMENT</div>
+              <div style="font-size: 13px; color: var(--text-light);">Answer 5 questions to see if veneers are right for you</div>
+            </div>
+
+            <div style="padding: 20px 20px 100px;">
+              <div class="question-card">
+                <div class="question-header">1. What is your primary concern?</div>
+                <div class="answer-options">
+                  <div class="answer-option selected">
+                    <div class="radio-btn"></div>
+                    <span>Discolored or stained teeth</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Chipped or broken teeth</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Gaps between teeth</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Uneven or misaligned teeth</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="question-card">
+                <div class="question-header">2. Have you had gum disease treatment?</div>
+                <div class="answer-options">
+                  <div class="answer-option selected">
+                    <div class="radio-btn"></div>
+                    <span>No, my gums are healthy</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Yes, but it's been treated</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Currently undergoing treatment</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="question-card">
+                <div class="question-header">3. Do you grind or clench your teeth?</div>
+                <div class="answer-options">
+                  <div class="answer-option selected">
+                    <div class="radio-btn"></div>
+                    <span>No, not that I know of</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Occasionally</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Yes, frequently (I wear a night guard)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="question-card">
+                <div class="question-header">4. How much enamel do you have?</div>
+                <div class="answer-options">
+                  <div class="answer-option selected">
+                    <div class="radio-btn"></div>
+                    <span>Strong, healthy enamel</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Moderate enamel wear</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Significant enamel erosion</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>Not sure</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="question-card">
+                <div class="question-header">5. What's your budget range?</div>
+                <div class="answer-options">
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>AED 10,000 - 15,000 (4-6 veneers)</span>
+                  </div>
+                  <div class="answer-option selected">
+                    <div class="radio-btn"></div>
+                    <span>AED 15,000 - 25,000 (6-8 veneers)</span>
+                  </div>
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <span>AED 25,000+ (Full smile makeover)</span>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn-primary" onclick="navigateTo('assessment-result')">See My Results</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 4: ASSESSMENT RESULT ==================== -->
+        <div class="screen-view" id="assessment-result">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('assessment')">←</button>
+            <div class="page-title">Assessment Results</div>
+          </div>
+
+          <div class="screen-content" style="padding: 24px 20px 100px;">
+            <div class="assessment-result">
+              <div class="result-icon">✓</div>
+              <div class="result-title">Excellent Candidate!</div>
+              <div class="result-subtitle">
+                Based on your answers, porcelain veneers are an ideal solution for your smile goals. You meet all the key criteria for successful treatment.
+              </div>
+            </div>
+
+            <div class="section-title">Why You're a Good Match</div>
+
+            <div class="info-card">
+              <div class="info-card-header">
+                <div class="info-icon" style="background: #dcfce7;">✓</div>
+                <div class="info-title">Healthy Gums</div>
+              </div>
+              <div class="info-description">
+                Your gum health is excellent, providing a solid foundation for veneer placement.
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-card-header">
+                <div class="info-icon" style="background: #dcfce7;">✓</div>
+                <div class="info-title">Strong Enamel</div>
+              </div>
+              <div class="info-description">
+                Sufficient enamel allows for proper bonding without extensive tooth preparation.
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-card-header">
+                <div class="info-icon" style="background: #dcfce7;">✓</div>
+                <div class="info-title">Realistic Expectations</div>
+              </div>
+              <div class="info-description">
+                Your goals align perfectly with what veneers can achieve - natural, lasting results.
+              </div>
+            </div>
+
+            <div class="highlight-box">
+              <div class="highlight-title">Recommended Plan</div>
+              <div class="highlight-text">
+                6-8 veneers on upper front teeth<br/>
+                Natural white shade<br/>
+                Estimated timeline: 4-6 weeks<br/>
+                Investment: AED 15,000 - 20,000
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('treatment-steps')">View Treatment Process</button>
+            <button class="btn-secondary" style="margin-top: 12px;" onclick="navigateTo('cost')">Calculate Exact Cost</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 5: TREATMENT STEPS ==================== -->
+        <div class="screen-view" id="treatment-steps">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('assessment-result')">←</button>
+            <div class="page-title">Treatment Process</div>
+          </div>
+
+          <div class="screen-content steps-section">
+            <div style="background: var(--bg-light); padding: 18px 20px; border-bottom: 2px solid var(--border);">
+              <div style="font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 6px;">WHAT TO EXPECT</div>
+              <div style="font-size: 13px; color: var(--text-light);">Complete transformation in 6 easy steps over 4-6 weeks</div>
+            </div>
+
+            <div style="padding: 24px 0 100px;">
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="timeline-dot">1</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Initial Consultation</div>
+                    <div class="timeline-duration">1 hour • Week 1</div>
+                    <div class="timeline-description">
+                      Comprehensive examination, digital photos, X-rays, and discussion of your smile goals. We'll create a custom treatment plan.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-dot">2</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Digital Smile Design</div>
+                    <div class="timeline-duration">30 minutes • Week 1</div>
+                    <div class="timeline-description">
+                      Using advanced software, we'll show you exactly how your new smile will look. Adjustments can be made until you're 100% happy.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-dot">3</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Tooth Preparation</div>
+                    <div class="timeline-duration">2 hours • Week 2</div>
+                    <div class="timeline-description">
+                      Minimal enamel removal (0.5mm) to create space for veneers. Impressions taken and temporary veneers placed.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-dot">4</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Lab Fabrication</div>
+                    <div class="timeline-duration">2-3 weeks • Weeks 3-4</div>
+                    <div class="timeline-description">
+                      Master ceramists hand-craft your custom veneers in our premium lab, ensuring perfect color, shape, and translucency.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-dot">5</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Try-In & Adjustments</div>
+                    <div class="timeline-duration">45 minutes • Week 5</div>
+                    <div class="timeline-description">
+                      We'll place veneers temporarily to check fit, color, and appearance. Final adjustments made before permanent bonding.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-dot">6</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Final Placement</div>
+                    <div class="timeline-duration">2 hours • Week 6</div>
+                    <div class="timeline-description">
+                      Veneers are permanently bonded using dental adhesive. Final polishing and bite adjustment for perfect comfort.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="padding: 0 20px 20px;">
+              <button class="btn-primary" onclick="navigateTo('cost')">View Pricing</button>
+              <button class="btn-secondary" style="margin-top: 12px;" onclick="navigateTo('design')">Design My Smile</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 6: COST CALCULATOR ==================== -->
+        <div class="screen-view" id="cost">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('treatment-steps')">←</button>
+            <div class="page-title">Cost Calculator</div>
+          </div>
+
+          <div class="screen-content cost-section">
+            <div style="background: linear-gradient(to bottom, var(--gold), var(--gold-light)); padding: 20px; color: #fff; text-align: center; margin-bottom: 24px;">
+              <div style="font-size: 14px; font-weight: 800; margin-bottom: 8px; opacity: 0.9;">TRANSPARENT PRICING</div>
+              <div style="font-size: 16px; line-height: 1.5;">Select teeth and see instant cost breakdown</div>
+            </div>
+
+            <div class="cost-calculator">
+              <div class="teeth-selector">
+                <div style="font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 12px;">Select Teeth (Upper)</div>
+                <div class="teeth-grid">
+                  <div class="tooth-btn selected">8</div>
+                  <div class="tooth-btn selected">7</div>
+                  <div class="tooth-btn selected">6</div>
+                  <div class="tooth-btn selected">5</div>
+                  <div class="tooth-btn selected">4</div>
+                  <div class="tooth-btn selected">3</div>
+                  <div class="tooth-btn">2</div>
+                  <div class="tooth-btn">1</div>
+                </div>
+                <div class="teeth-label">6 teeth selected</div>
+              </div>
+
+              <div style="margin-bottom: 20px;">
+                <div style="font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 12px;">Veneer Quality</div>
+                <div style="display: grid; gap: 10px;">
+                  <div class="answer-option">
+                    <div class="radio-btn"></div>
+                    <div style="flex: 1;">
+                      <div style="font-size: 14px; font-weight: 700; margin-bottom: 2px;">Premium Porcelain</div>
+                      <div style="font-size: 12px; color: var(--text-light);">AED 2,500/veneer • 10-15 years</div>
+                    </div>
+                  </div>
+                  <div class="answer-option selected">
+                    <div class="radio-btn"></div>
+                    <div style="flex: 1;">
+                      <div style="font-size: 14px; font-weight: 700; margin-bottom: 2px;">Ultra-Premium (IPS e.max)</div>
+                      <div style="font-size: 12px; color: var(--text-light);">AED 3,200/veneer • 15-20 years</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cost-summary">
+              <div class="cost-row">
+                <div class="cost-label">6 Veneers (Ultra-Premium)</div>
+                <div class="cost-value">AED 19,200</div>
+              </div>
+              <div class="cost-row">
+                <div class="cost-label">Digital Smile Design</div>
+                <div class="cost-value">AED 500</div>
+              </div>
+              <div class="cost-row">
+                <div class="cost-label">Temporary Veneers</div>
+                <div class="cost-value">AED 300</div>
+              </div>
+              <div class="cost-row">
+                <div class="cost-label">Total Investment</div>
+                <div class="cost-value">AED 20,000</div>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+              <div style="font-size: 16px; font-weight: 800; color: var(--text-dark); margin-bottom: 14px;">Payment Options</div>
+              
+              <div class="payment-options">
+                <div class="payment-card">
+                  <div class="payment-title">💳 Pay in Full</div>
+                  <div class="payment-details">One-time payment • 5% discount applied</div>
+                </div>
+
+                <div class="payment-card selected">
+                  <div class="payment-title">📅 6-Month Plan</div>
+                  <div class="payment-details">AED 3,333 × 6 months • 0% interest</div>
+                </div>
+
+                <div class="payment-card">
+                  <div class="payment-title">📅 12-Month Plan</div>
+                  <div class="payment-details">AED 1,667 × 12 months • 0% interest</div>
+                </div>
+
+                <div class="payment-card">
+                  <div class="payment-title">🏦 Insurance Coverage</div>
+                  <div class="payment-details">Check eligibility • May cover up to 30%</div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('design')">Continue to Smile Design</button>
+            <button class="btn-secondary" style="margin-top: 12px;">Download Detailed Quote</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 7: SMILE DESIGN PREVIEW ==================== -->
+        <div class="screen-view" id="design">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('cost')">←</button>
+            <div class="page-title">Design Your Smile</div>
+          </div>
+
+          <div class="screen-content design-section">
+            <div style="background: var(--bg-light); padding: 18px 20px; border-bottom: 2px solid var(--border);">
+              <div style="font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 6px;">CUSTOMIZE YOUR LOOK</div>
+              <div style="font-size: 13px; color: var(--text-light);">Choose your preferred smile style and customize details</div>
+            </div>
+
+            <div style="padding: 20px 20px 100px;">
+              <div class="section-title">Choose Your Style</div>
+
+              <div class="design-options">
+                <div class="design-card selected">
+                  <div class="design-image">😁</div>
+                  <div class="design-info">
+                    <div class="design-name">Natural Classic</div>
+                    <div class="design-description">
+                      Subtle enhancement maintaining your unique character. Perfect for a refreshed, natural look.
+                    </div>
+                    <div class="design-features">
+                      <span class="feature-pill">Soft edges</span>
+                      <span class="feature-pill">Natural white</span>
+                      <span class="feature-pill">Age-appropriate</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="design-card">
+                  <div class="design-image">😄</div>
+                  <div class="design-info">
+                    <div class="design-name">Hollywood Glamour</div>
+                    <div class="design-description">
+                      Bold, bright smile with perfect symmetry. The red-carpet confident look.
+                    </div>
+                    <div class="design-features">
+                      <span class="feature-pill">Bright white</span>
+                      <span class="feature-pill">Uniform shape</span>
+                      <span class="feature-pill">Maximum impact</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="design-card">
+                  <div class="design-image">🙂</div>
+                  <div class="design-info">
+                    <div class="design-name">Youthful Radiance</div>
+                    <div class="design-description">
+                      Slightly rounded edges for a more youthful appearance. Fresh and vibrant.
+                    </div>
+                    <div class="design-features">
+                      <span class="feature-pill">Rounded edges</span>
+                      <span class="feature-pill">Bright tone</span>
+                      <span class="feature-pill">Energetic</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="customization-panel">
+                <div class="customization-title">Customize Details</div>
+
+                <div class="custom-option">
+                  <label class="custom-label">Shade Selection</label>
+                  <div class="color-swatches">
+                    <div class="color-swatch" style="background: #f5f5f0;"></div>
+                    <div class="color-swatch selected" style="background: #fefefe;"></div>
+                    <div class="color-swatch" style="background: #fffff5;"></div>
+                    <div class="color-swatch" style="background: #fcfcf8;"></div>
+                  </div>
+                  <div style="font-size: 12px; color: var(--text-light); margin-top: 8px;">Natural White (Most Popular)</div>
+                </div>
+
+                <div class="custom-option">
+                  <label class="custom-label">Tooth Shape</label>
+                  <div class="shape-options">
+                    <div class="shape-option">Square</div>
+                    <div class="shape-option selected">Rounded</div>
+                    <div class="shape-option">Oval</div>
+                  </div>
+                </div>
+
+                <div class="custom-option" style="margin-bottom: 0;">
+                  <label class="custom-label">Texture</label>
+                  <div class="shape-options">
+                    <div class="shape-option selected">Smooth</div>
+                    <div class="shape-option">Textured</div>
+                    <div class="shape-option">High Gloss</div>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn-primary" onclick="goto('Book_Design_Consultation.html')">Book Design Consultation</button>
+              <button class="btn-secondary" style="margin-top: 12px;"onclick="goto('main_page.html')">GO Home</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentScreen = 'overview';
+
+function navigateTo(screenId) {
+  const current = document.getElementById(currentScreen);
+  const next = document.getElementById(screenId);
+  
+  if (!next) {
+    console.error('Screen not found:', screenId);
+    return;
+  }
+  
+  current.classList.remove('active');
+  next.classList.add('active');
+  
+  currentScreen = screenId;
+  
+  const content = next.querySelector('.screen-content');
+  if (content) {
+    content.scrollTop = 0;
+  }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('Porcelain Veneers Treatment loaded');
+});
+
+
+
+  function goto(page){
+    location.href = "./" + page;
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Patient App - Health Passport</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --secondary: #ef4444;
+  --accent: #f59e0b;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container {
+  max-width: 420px;
+  width: 100%;
+}
+
+/* Phone Frame */
+.phone {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  background: #1a1a1a;
+  border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+  margin: 0 auto;
+  position: relative;
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px;
+  z-index: 100;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 35px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 44px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  position: relative;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.status-time {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.status-icons {
+  display: flex;
+  gap: 6px;
+  font-size: 16px;
+}
+
+/* Screens Wrapper */
+.screens-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.screen-view.active {
+  display: flex;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.screen-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.screen-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+/* Top Navigation */
+.top-nav {
+  padding: 16px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+}
+
+.page-title {
+  flex: 1;
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.action-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* Health Passport Dashboard */
+.passport-header {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  padding: 24px 20px 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.passport-header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 300px;
+  height: 300px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+}
+
+.patient-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.patient-avatar {
+  width: 70px;
+  height: 70px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.patient-details h2 {
+  font-family: 'Sora', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.patient-id {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+}
+
+.quick-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 14px;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Category Cards */
+.categories-section {
+  padding: 20px;
+}
+
+.section-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.category-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.category-card:active {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.category-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+.category-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.category-count {
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+/* Medical Records List */
+.records-list {
+  padding: 0 20px 100px;
+}
+
+.record-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.record-card:active {
+  border-color: var(--primary-light);
+  transform: scale(0.98);
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.record-date {
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.record-type {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.record-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.record-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 12px;
+}
+
+.record-description {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.record-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-small {
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-view {
+  background: var(--bg-light);
+  color: var(--primary);
+  border: 2px solid var(--primary);
+}
+
+.btn-download {
+  background: var(--bg-light);
+  color: var(--text-dark);
+  border: 2px solid var(--border);
+}
+
+/* Dental Chart */
+.dental-chart {
+  padding: 20px;
+  background: #fff;
+  margin: 0 20px 20px;
+  border-radius: 18px;
+  border: 2px solid var(--border);
+}
+
+.teeth-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.tooth {
+  aspect-ratio: 1;
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tooth:active {
+  transform: scale(0.95);
+}
+
+.tooth.healthy {
+  background: #dcfce7;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.tooth.treated {
+  background: #fef3c7;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tooth.issue {
+  background: #fee2e2;
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+.chart-legend {
+  display: flex;
+  justify-content: space-around;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+/* Lab Results */
+.result-item {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.result-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.result-status {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.result-status.normal {
+  background: #dcfce7;
+  color: var(--primary);
+}
+
+.result-status.high {
+  background: #fef3c7;
+  color: var(--accent);
+}
+
+.result-value-bar {
+  height: 8px;
+  background: var(--bg-light);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.result-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 4px;
+  transition: width 0.5s;
+}
+
+.result-details {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+/* Image Gallery */
+.image-gallery {
+  padding: 0 20px 100px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.gallery-item {
+  aspect-ratio: 1;
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+}
+
+.image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  background: linear-gradient(135deg, var(--bg-light), #e2e8f0);
+}
+
+.image-label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(26, 39, 68, 0.9);
+  backdrop-filter: blur(10px);
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Prescriptions */
+.prescription-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.rx-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.rx-status {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: #dcfce7;
+  color: var(--primary);
+}
+
+.medication-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+
+.dosage-info {
+  font-size: 14px;
+  color: var(--text-light);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.progress-section {
+  margin-bottom: 12px;
+}
+
+.progress-label {
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.progress-bar {
+  height: 8px;
+  background: var(--bg-light);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  border-radius: 4px;
+}
+
+.rx-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Health Trends */
+.chart-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.chart-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 16px;
+}
+
+.trend-chart {
+  height: 150px;
+  background: var(--bg-light);
+  border-radius: 12px;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+  gap: 8px;
+}
+
+.bar {
+  flex: 1;
+  background: linear-gradient(to top, var(--primary), var(--primary-light));
+  border-radius: 6px 6px 0 0;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.bar:hover {
+  opacity: 0.8;
+}
+
+.bar-label {
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: var(--text-light);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Bottom Floating Actions */
+.floating-actions {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+  z-index: 30;
+}
+
+.btn-primary {
+  flex: 1;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(15, 110, 86, 0.3);
+}
+
+.btn-secondary {
+  flex: 1;
+  padding: 16px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  color: var(--text-dark);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 20px 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <div class="screens-wrapper">
+        
+        <!-- ==================== SCREEN 1: HEALTH PASSPORT DASHBOARD ==================== -->
+        <div class="screen-view active" id="passport-home">
+          <div class="top-nav">
+            <button class="back-btn" onclick="goto('main_page.html')">←</button>
+            <div class="page-title">Health Passport</div>
+            <button class="action-icon">⋮</button>
+          </div>
+
+          <div class="screen-content">
+            <div class="passport-header">
+              <div class="patient-info">
+                <div class="patient-avatar">JH</div>
+                <div class="patient-details">
+                  <h2>Mr. Jamal Hashmi</h2>
+                  <div class="patient-id">Patient ID: FC-2024-1547</div>
+                </div>
+              </div>
+
+              <div class="quick-stats">
+                <div class="stat-card">
+                  <div class="stat-value">47</div>
+                  <div class="stat-label">Visits</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value">12</div>
+                  <div class="stat-label">Scans</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value">87</div>
+                  <div class="stat-label">Score</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value">5yr</div>
+                  <div class="stat-label">Member</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="categories-section">
+              <div class="section-title">Medical Records</div>
+              
+              <div class="category-grid">
+                <div class="category-card" onclick="navigateTo('medical-records')">
+                  <div class="category-icon" style="background: #dbeafe;">📋</div>
+                  <div class="category-title">Visit Records</div>
+                  <div class="category-count">47 records</div>
+                </div>
+
+                <div class="category-card" onclick="navigateTo('dental-history')">
+                  <div class="category-icon" style="background: #dcfce7;">🦷</div>
+                  <div class="category-title">Dental History</div>
+                  <div class="category-count">View chart</div>
+                </div>
+
+                <div class="category-card" onclick="navigateTo('lab-results')">
+                  <div class="category-icon" style="background: #fef3c7;">🔬</div>
+                  <div class="category-title">Lab Results</div>
+                  <div class="category-count">8 results</div>
+                </div>
+
+                <div class="category-card" onclick="navigateTo('xrays')">
+                  <div class="category-icon" style="background: #e9d5ff;">📊</div>
+                  <div class="category-title">X-Rays & Images</div>
+                  <div class="category-count">24 images</div>
+                </div>
+
+                <div class="category-card" onclick="navigateTo('prescriptions')">
+                  <div class="category-icon" style="background: #fce7f3;">💊</div>
+                  <div class="category-title">Prescriptions</div>
+                  <div class="category-count">3 active</div>
+                </div>
+
+                <div class="category-card" onclick="navigateTo('health-trends')">
+                  <div class="category-icon" style="background: #fee2e2;">📈</div>
+                  <div class="category-title">Health Trends</div>
+                  <div class="category-count">View stats</div>
+                </div>
+              </div>
+
+              <div class="floating-actions">
+                <button class="btn-primary">Export All Records</button>
+                <button class="btn-secondary">Share</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 2: MEDICAL RECORDS ==================== -->
+        <div class="screen-view" id="medical-records">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('passport-home')">←</button>
+            <div class="page-title">Visit Records</div>
+            <button class="action-icon">🔍</button>
+          </div>
+
+          <div class="screen-content records-list">
+            <div class="record-card">
+              <div class="record-header">
+                <div class="record-date">Dec 15, 2024</div>
+                <div class="record-type" style="background: #dcfce7; color: var(--primary);">Checkup</div>
+              </div>
+              <div class="record-title">Professional Teeth Cleaning</div>
+              <div class="record-meta">
+                <span>👨‍⚕️ Dr. Jean Moreau</span>
+                <span>📍 Dubai Healthcare City</span>
+              </div>
+              <div class="record-description">
+                Routine dental cleaning and examination. Minor plaque buildup addressed. Overall oral health excellent.
+              </div>
+              <div class="record-actions">
+                <button class="btn-small btn-view">View Details</button>
+                <button class="btn-small btn-download">📥 PDF</button>
+              </div>
+            </div>
+
+            <div class="record-card">
+              <div class="record-header">
+                <div class="record-date">Nov 20, 2024</div>
+                <div class="record-type" style="background: #fef3c7; color: var(--accent);">Treatment</div>
+              </div>
+              <div class="record-title">Cavity Filling - Tooth #18</div>
+              <div class="record-meta">
+                <span>👨‍⚕️ Dr. Sarah Ahmed</span>
+                <span>📍 JLT Clinic</span>
+              </div>
+              <div class="record-description">
+                Composite filling placed on lower right molar. Post-treatment sensitivity expected for 2-3 days. Follow-up in 6 months.
+              </div>
+              <div class="record-actions">
+                <button class="btn-small btn-view">View Details</button>
+                <button class="btn-small btn-download">📥 PDF</button>
+              </div>
+            </div>
+
+            <div class="record-card">
+              <div class="record-header">
+                <div class="record-date">Sep 10, 2024</div>
+                <div class="record-type" style="background: #dbeafe; color: #3b82f6;">AI Scan</div>
+              </div>
+              <div class="record-title">AI Oral Health Scan</div>
+              <div class="record-meta">
+                <span>🤖 AI Analysis</span>
+                <span>📊 Score: 85/100</span>
+              </div>
+              <div class="record-description">
+                scanO AI detected minor plaque buildup and slight discoloration. Recommended professional cleaning within 2 weeks.
+              </div>
+              <div class="record-actions">
+                <button class="btn-small btn-view">View Results</button>
+                <button class="btn-small btn-download">📥 PDF</button>
+              </div>
+            </div>
+
+            <div class="record-card">
+              <div class="record-header">
+                <div class="record-date">Jul 5, 2024</div>
+                <div class="record-type" style="background: #dcfce7; color: var(--primary);">Checkup</div>
+              </div>
+              <div class="record-title">6-Month Dental Exam</div>
+              <div class="record-meta">
+                <span>👨‍⚕️ Dr. Jean Moreau</span>
+                <span>📍 Dubai Healthcare City</span>
+              </div>
+              <div class="record-description">
+                Comprehensive examination and cleaning. No cavities detected. Gum health excellent. Continue current oral hygiene routine.
+              </div>
+              <div class="record-actions">
+                <button class="btn-small btn-view">View Details</button>
+                <button class="btn-small btn-download">📥 PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 3: DENTAL HISTORY ==================== -->
+        <div class="screen-view" id="dental-history">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('passport-home')">←</button>
+            <div class="page-title">Dental History</div>
+            <button class="action-icon">ℹ️</button>
+          </div>
+
+          <div class="screen-content" style="padding: 20px 20px 100px;">
+            <div class="section-title">Upper Teeth</div>
+            <div class="dental-chart">
+              <div class="teeth-grid">
+                <div class="tooth healthy">18</div>
+                <div class="tooth treated">17</div>
+                <div class="tooth healthy">16</div>
+                <div class="tooth healthy">15</div>
+                <div class="tooth healthy">14</div>
+                <div class="tooth healthy">13</div>
+                <div class="tooth healthy">12</div>
+                <div class="tooth healthy">11</div>
+              </div>
+              <div class="teeth-grid">
+                <div class="tooth healthy">21</div>
+                <div class="tooth healthy">22</div>
+                <div class="tooth healthy">23</div>
+                <div class="tooth healthy">24</div>
+                <div class="tooth healthy">25</div>
+                <div class="tooth treated">26</div>
+                <div class="tooth healthy">27</div>
+                <div class="tooth healthy">28</div>
+              </div>
+            </div>
+
+            <div class="section-title" style="margin-top: 24px;">Lower Teeth</div>
+            <div class="dental-chart">
+              <div class="teeth-grid">
+                <div class="tooth healthy">48</div>
+                <div class="tooth healthy">47</div>
+                <div class="tooth healthy">46</div>
+                <div class="tooth healthy">45</div>
+                <div class="tooth healthy">44</div>
+                <div class="tooth healthy">43</div>
+                <div class="tooth issue">42</div>
+                <div class="tooth healthy">41</div>
+              </div>
+              <div class="teeth-grid">
+                <div class="tooth healthy">31</div>
+                <div class="tooth issue">32</div>
+                <div class="tooth healthy">33</div>
+                <div class="tooth healthy">34</div>
+                <div class="tooth healthy">35</div>
+                <div class="tooth healthy">36</div>
+                <div class="tooth healthy">37</div>
+                <div class="tooth healthy">38</div>
+              </div>
+
+              <div class="chart-legend" style="margin-top: 16px;">
+                <div class="legend-item">
+                  <div class="legend-dot" style="background: #dcfce7;"></div>
+                  <span>Healthy</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-dot" style="background: #fef3c7;"></div>
+                  <span>Treated</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-dot" style="background: #fee2e2;"></div>
+                  <span>Issue</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title" style="margin-top: 24px;">Treatment History</div>
+            
+            <div class="record-card">
+              <div class="record-title">Tooth #17 - Filling</div>
+              <div class="record-meta">
+                <span>📅 Mar 2023</span>
+                <span>👨‍⚕️ Dr. Jean Moreau</span>
+              </div>
+              <div class="record-description">Composite filling placed. Condition: Excellent</div>
+            </div>
+
+            <div class="record-card">
+              <div class="record-title">Tooth #26 - Root Canal</div>
+              <div class="record-meta">
+                <span>📅 Aug 2020</span>
+                <span>👨‍⚕️ Dr. Ahmed Hassan</span>
+              </div>
+              <div class="record-description">Root canal treatment completed. Crown placed. Condition: Stable</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 4: LAB RESULTS ==================== -->
+        <div class="screen-view" id="lab-results">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('passport-home')">←</button>
+            <div class="page-title">Lab Results</div>
+            <button class="action-icon">📥</button>
+          </div>
+
+          <div class="screen-content" style="padding: 20px 20px 100px;">
+            <div style="background: #dcfce7; padding: 14px 16px; border-radius: 12px; margin-bottom: 20px; border: 2px solid var(--primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 4px;">✓ LATEST RESULTS (Dec 10, 2024)</div>
+              <div style="font-size: 13px; color: var(--text-dark); font-weight: 700;">All values within normal range</div>
+            </div>
+
+            <div class="section-title">Blood Work Results</div>
+
+            <div class="result-item">
+              <div class="result-header">
+                <div class="result-name">Hemoglobin</div>
+                <div class="result-status normal">Normal</div>
+              </div>
+              <div class="result-value-bar">
+                <div class="result-fill" style="width: 73%;"></div>
+              </div>
+              <div class="result-details">
+                <span>14.5 g/dL</span>
+                <span>Normal: 12.0-16.0</span>
+              </div>
+            </div>
+
+            <div class="result-item">
+              <div class="result-header">
+                <div class="result-name">White Blood Cells</div>
+                <div class="result-status normal">Normal</div>
+              </div>
+              <div class="result-value-bar">
+                <div class="result-fill" style="width: 60%;"></div>
+              </div>
+              <div class="result-details">
+                <span>7,200 /µL</span>
+                <span>Normal: 4,000-11,000</span>
+              </div>
+            </div>
+
+            <div class="result-item">
+              <div class="result-header">
+                <div class="result-name">Platelets</div>
+                <div class="result-status normal">Normal</div>
+              </div>
+              <div class="result-value-bar">
+                <div class="result-fill" style="width: 65%;"></div>
+              </div>
+              <div class="result-details">
+                <span>250,000 /µL</span>
+                <span>Normal: 150,000-400,000</span>
+              </div>
+            </div>
+
+            <div class="result-item">
+              <div class="result-header">
+                <div class="result-name">Glucose (Fasting)</div>
+                <div class="result-status high">Elevated</div>
+              </div>
+              <div class="result-value-bar">
+                <div class="result-fill" style="width: 82%; background: var(--accent);"></div>
+              </div>
+              <div class="result-details">
+                <span>110 mg/dL</span>
+                <span>Normal: 70-100</span>
+              </div>
+            </div>
+
+            <div style="background: #fef3c7; padding: 14px 16px; border-radius: 12px; margin-top: 20px; border: 2px solid var(--accent);">
+              <div style="font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 6px;">⚠️ Note from Lab</div>
+              <div style="font-size: 13px; color: var(--text-dark); line-height: 1.5;">Glucose slightly elevated. Consider lifestyle modifications and follow-up test in 3 months.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 5: X-RAYS & IMAGES ==================== -->
+        <div class="screen-view" id="xrays">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('passport-home')">←</button>
+            <div class="page-title">X-Rays & Images</div>
+            <button class="action-icon">📥</button>
+          </div>
+
+          <div class="screen-content image-gallery">
+            <div class="section-title">Recent Images</div>
+            
+            <div class="gallery-grid">
+              <div class="gallery-item">
+                <div class="image-placeholder">🦷</div>
+                <div class="image-label">Panoramic X-Ray - Dec 15</div>
+              </div>
+
+              <div class="gallery-item">
+                <div class="image-placeholder">📸</div>
+                <div class="image-label">Intraoral Photo - Dec 15</div>
+              </div>
+
+              <div class="gallery-item">
+                <div class="image-placeholder">🦷</div>
+                <div class="image-label">AI Scan Result - Nov 20</div>
+              </div>
+
+              <div class="gallery-item">
+                <div class="image-placeholder">📊</div>
+                <div class="image-label">CBCT Scan - Nov 20</div>
+              </div>
+
+              <div class="gallery-item">
+                <div class="image-placeholder">🦷</div>
+                <div class="image-label">Bitewing X-Ray - Sep 10</div>
+              </div>
+
+              <div class="gallery-item">
+                <div class="image-placeholder">📸</div>
+                <div class="image-label">Oral Photo - Sep 10</div>
+              </div>
+
+              <div class="gallery-item">
+                <div class="image-placeholder">🦷</div>
+                <div class="image-label">Periapical X-Ray - Jul 5</div>
+              </div>
+
+              <div class="gallery-item">
+                <div class="image-placeholder">📊</div>
+                <div class="image-label">AI Analysis - Jul 5</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 6: PRESCRIPTIONS ==================== -->
+        <div class="screen-view" id="prescriptions">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('passport-home')">←</button>
+            <div class="page-title">Prescriptions</div>
+            <button class="action-icon">💊</button>
+          </div>
+
+          <div class="screen-content" style="padding: 20px 20px 100px;">
+            <div class="section-title">Active Prescriptions (3)</div>
+
+            <div class="prescription-card">
+              <div class="rx-header">
+                <div>
+                  <div class="medication-name">Amoxicillin 500mg</div>
+                  <div class="dosage-info">1 capsule, 3 times daily · 7 days</div>
+                </div>
+                <div class="rx-status">Active</div>
+              </div>
+              <div class="progress-section">
+                <div class="progress-label">
+                  <span>Day 3 of 7</span>
+                  <span>43% Complete</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 43%;"></div>
+                </div>
+              </div>
+              <div style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">
+                📅 Prescribed: Dec 15, 2024 · 👨‍⚕️ Dr. Jean Moreau
+              </div>
+              <div class="rx-actions">
+                <button class="btn-small btn-view">Set Reminder</button>
+                <button class="btn-small btn-download">📥 Download</button>
+              </div>
+            </div>
+
+            <div class="prescription-card">
+              <div class="rx-header">
+                <div>
+                  <div class="medication-name">Ibuprofen 400mg</div>
+                  <div class="dosage-info">As needed for pain · Max 3 per day</div>
+                </div>
+                <div class="rx-status">Active</div>
+              </div>
+              <div style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">
+                📅 Prescribed: Dec 15, 2024 · 👨‍⚕️ Dr. Jean Moreau
+              </div>
+              <div class="rx-actions">
+                <button class="btn-small btn-view">View Details</button>
+                <button class="btn-small btn-download">📥 Download</button>
+              </div>
+            </div>
+
+            <div class="prescription-card">
+              <div class="rx-header">
+                <div>
+                  <div class="medication-name">Fluoride Mouthwash</div>
+                  <div class="dosage-info">Rinse twice daily after brushing</div>
+                </div>
+                <div class="rx-status">Active</div>
+              </div>
+              <div style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">
+                📅 Prescribed: Nov 20, 2024 · 👨‍⚕️ Dr. Sarah Ahmed
+              </div>
+              <div class="rx-actions">
+                <button class="btn-small btn-view">View Details</button>
+                <button class="btn-small btn-download">📥 Download</button>
+              </div>
+            </div>
+
+            <div class="section-title" style="margin-top: 28px;">Past Prescriptions</div>
+
+            <div class="prescription-card" style="opacity: 0.6;">
+              <div class="rx-header">
+                <div>
+                  <div class="medication-name">Penicillin V 250mg</div>
+                  <div class="dosage-info">1 tablet, 4 times daily · 10 days</div>
+                </div>
+                <div class="rx-status" style="background: #f1f5f9; color: var(--text-light);">Completed</div>
+              </div>
+              <div style="font-size: 13px; color: var(--text-light);">
+                📅 Completed: Sep 20, 2024
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 7: HEALTH TRENDS ==================== -->
+        <div class="screen-view" id="health-trends">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('passport-home')">←</button>
+            <div class="page-title">Health Trends</div>
+            <button class="action-icon">📊</button>
+          </div>
+
+          <div class="screen-content" style="padding: 20px 20px 100px;">
+            <div class="chart-card">
+              <div class="chart-title">AI Scan Score Trend</div>
+              <div class="trend-chart">
+                <div class="bar" style="height: 75%;">
+                  <div class="bar-label">Jul</div>
+                </div>
+                <div class="bar" style="height: 68%;">
+                  <div class="bar-label">Aug</div>
+                </div>
+                <div class="bar" style="height: 82%;">
+                  <div class="bar-label">Sep</div>
+                </div>
+                <div class="bar" style="height: 79%;">
+                  <div class="bar-label">Oct</div>
+                </div>
+                <div class="bar" style="height: 85%;">
+                  <div class="bar-label">Nov</div>
+                </div>
+                <div class="bar" style="height: 87%;">
+                  <div class="bar-label">Dec</div>
+                </div>
+              </div>
+              <div style="text-align: center; margin-top: 32px; font-size: 13px; color: var(--text-light);">
+                <span style="color: var(--primary); font-weight: 800;">↑ Improving</span> · Average Score: 79/100
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-title">Visit Frequency (Last 12 Months)</div>
+              <div class="trend-chart">
+                <div class="bar" style="height: 40%; background: linear-gradient(to top, #3b82f6, #60a5fa);">
+                  <div class="bar-label">Q1</div>
+                </div>
+                <div class="bar" style="height: 60%; background: linear-gradient(to top, #3b82f6, #60a5fa);">
+                  <div class="bar-label">Q2</div>
+                </div>
+                <div class="bar" style="height: 35%; background: linear-gradient(to top, #3b82f6, #60a5fa);">
+                  <div class="bar-label">Q3</div>
+                </div>
+                <div class="bar" style="height: 55%; background: linear-gradient(to top, #3b82f6, #60a5fa);">
+                  <div class="bar-label">Q4</div>
+                </div>
+              </div>
+              <div style="text-align: center; margin-top: 32px; font-size: 13px; color: var(--text-light);">
+                Total Visits: 47 · Average: 3.9 per month
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-title">Treatment Categories</div>
+              <div style="padding: 16px 0;">
+                <div style="margin-bottom: 16px;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                    <span style="font-weight: 700; color: var(--text-dark);">Preventive Care</span>
+                    <span style="color: var(--text-light);">65%</span>
+                  </div>
+                  <div class="progress-bar" style="height: 12px;">
+                    <div class="progress-fill" style="width: 65%;"></div>
+                  </div>
+                </div>
+                <div style="margin-bottom: 16px;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                    <span style="font-weight: 700; color: var(--text-dark);">Restorative</span>
+                    <span style="color: var(--text-light);">25%</span>
+                  </div>
+                  <div class="progress-bar" style="height: 12px;">
+                    <div class="progress-fill" style="width: 25%; background: var(--accent);"></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                    <span style="font-weight: 700; color: var(--text-dark);">Cosmetic</span>
+                    <span style="color: var(--text-light);">10%</span>
+                  </div>
+                  <div class="progress-bar" style="height: 12px;">
+                    <div class="progress-fill" style="width: 10%; background: #ec4899;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentScreen = 'passport-home';
+
+function navigateTo(screenId) {
+  const current = document.getElementById(currentScreen);
+  const next = document.getElementById(screenId);
+  
+  if (!next) {
+    console.log('Screen not found:', screenId);
+    return;
+  }
+  
+  // Handle navigation
+  current.classList.remove('active');
+  next.classList.add('active');
+  
+  currentScreen = screenId;
+  
+  // Scroll to top
+  const content = next.querySelector('.screen-content');
+  if (content) {
+    content.scrollTop = 0;
+  }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('Health Passport loaded');
+});
+
+
+  function goto(page){
+    location.href = "./" + page;
+  }
+</script>
+
+</body>
+</html>

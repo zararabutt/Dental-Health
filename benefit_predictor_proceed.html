@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Proceed with Treatment - Treatment Predictor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --green: #10b981;
+  --green-light: #34d399;
+  --blue: #3b82f6;
+  --gold: #f59e0b;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container {
+  max-width: 420px;
+  width: 100%;
+}
+
+.phone {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  background: #1a1a1a;
+  border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+  margin: 0 auto;
+  position: relative;
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px;
+  z-index: 100;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 35px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.status-bar {
+  height: 44px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.status-time {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.status-icons {
+  display: flex;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.screens-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.screen-view.active {
+  display: flex;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.screen-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.screen-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.top-nav {
+  padding: 16px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+}
+
+.page-title {
+  flex: 1;
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.section-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin: 24px 0 14px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--green), var(--green-light));
+  border: none;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+  transition: transform 0.2s;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 16px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+/* Progress Steps */
+.progress-steps {
+  padding: 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.steps-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.steps-container::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 50px;
+  right: 50px;
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+}
+
+.step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-light);
+}
+
+.step.active .step-circle {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.step.completed .step-circle {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.step-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-light);
+  text-align: center;
+}
+
+.step.active .step-label {
+  color: var(--green);
+}
+
+/* Treatment Confirmation */
+.confirmation-section {
+  padding: 0 20px 100px;
+}
+
+.prediction-summary {
+  background: linear-gradient(135deg, var(--green), var(--green-light));
+  border-radius: 20px;
+  padding: 24px;
+  color: #fff;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.summary-score {
+  font-family: 'Sora', sans-serif;
+  font-size: 56px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.summary-label {
+  font-size: 16px;
+  opacity: 0.95;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.summary-sublabel {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.info-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.info-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.info-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.info-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.info-text {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+.info-list {
+  list-style: none;
+  padding: 0;
+}
+
+.info-list li {
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.info-list li::before {
+  content: '✓';
+  color: var(--green);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.alert-box {
+  background: linear-gradient(to right, #fef3c7, #fff);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.alert-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.alert-text {
+  font-size: 14px;
+  color: var(--text-dark);
+  line-height: 1.5;
+}
+
+/* Personalized Plan */
+.plan-section {
+  padding: 0 20px 100px;
+}
+
+.plan-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.plan-header {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.plan-content {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+.timeline-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.timeline-card {
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  gap: 14px;
+}
+
+.timeline-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.timeline-info h4 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.timeline-info p {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+/* Pre-Treatment Checklist */
+.checklist-section {
+  padding: 0 20px 100px;
+}
+
+.checklist-item {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.checkbox {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--border);
+  border-radius: 6px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.checkbox.checked {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.checklist-content h4 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+
+.checklist-content p {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+.progress-bar-container {
+  background: var(--bg-light);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+}
+
+.progress-bar {
+  height: 10px;
+  background: #fff;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--green-light));
+  border-radius: 5px;
+  transition: width 0.5s;
+}
+
+/* Payment Setup */
+.payment-section {
+  padding: 0 20px 100px;
+}
+
+.cost-summary {
+  background: linear-gradient(135deg, var(--blue), #2563eb);
+  border-radius: 18px;
+  padding: 20px;
+  color: #fff;
+  margin-bottom: 24px;
+}
+
+.cost-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.cost-row:last-child {
+  border-bottom: none;
+  padding-top: 14px;
+  margin-top: 8px;
+  border-top: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.cost-label {
+  font-size: 14px;
+}
+
+.cost-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cost-row:last-child .cost-value {
+  font-size: 24px;
+}
+
+.payment-option {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.payment-option.selected {
+  border-color: var(--green);
+  background: linear-gradient(to right, #d1fae5, #fff);
+}
+
+.radio-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.payment-option.selected .radio-btn {
+  border-color: var(--green);
+}
+
+.payment-option.selected .radio-btn::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--green);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.payment-info h4 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.payment-info p {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+/* Consent Forms */
+.consent-section {
+  padding: 0 20px 100px;
+}
+
+.consent-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.consent-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.consent-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.consent-badge {
+  padding: 4px 10px;
+  background: #fee2e2;
+  color: #dc2626;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.consent-text {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.6;
+  margin-bottom: 14px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.consent-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.consent-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-read {
+  background: var(--bg-light);
+  color: var(--text-dark);
+  border: 2px solid var(--border);
+}
+
+.btn-sign {
+  background: var(--green);
+  color: #fff;
+}
+
+.signature-pad {
+  background: var(--bg-light);
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 40px 20px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.signature-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  opacity: 0.3;
+}
+
+.signature-text {
+  font-size: 14px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+/* Final Confirmation */
+.final-section {
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.success-animation {
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, var(--green), var(--green-light));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60px;
+  margin-bottom: 28px;
+  box-shadow: 0 12px 40px rgba(16, 185, 129, 0.4);
+  animation: scaleIn 0.6s ease;
+}
+
+@keyframes scaleIn {
+  0% { transform: scale(0) rotate(0deg); }
+  50% { transform: scale(1.1) rotate(180deg); }
+  100% { transform: scale(1) rotate(360deg); }
+}
+
+.success-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.success-subtitle {
+  font-size: 16px;
+  color: var(--text-light);
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+
+.confirmation-box {
+  background: var(--bg-light);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  width: 100%;
+  text-align: left;
+}
+
+.confirmation-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.confirmation-row:last-child {
+  border-bottom: none;
+}
+
+.confirmation-label {
+  font-size: 14px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.confirmation-value {
+  font-size: 14px;
+  color: var(--text-dark);
+  font-weight: 800;
+  text-align: right;
+}
+
+.next-steps-card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  width: 100%;
+  text-align: left;
+}
+
+.next-steps-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.step-number {
+  width: 28px;
+  height: 28px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.step-text {
+  font-size: 14px;
+  color: var(--text-dark);
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 20px 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <div class="screens-wrapper">
+        
+        <!-- ==================== SCREEN 1: TREATMENT CONFIRMATION ==================== -->
+        <div class="screen-view active" id="confirmation">
+          <div class="top-nav">
+            <button class="back-btn" onclick="goto('main_page.html')">←</button>
+            <div class="page-title">Confirm Treatment</div>
+            <button class="back-btn" style="background: transparent;">ℹ️</button>
+          </div>
+
+          <div class="progress-steps">
+            <div class="steps-container">
+              <div class="step active">
+                <div class="step-circle">1</div>
+                <div class="step-label">Confirm</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">2</div>
+                <div class="step-label">Plan</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">3</div>
+                <div class="step-label">Prepare</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">4</div>
+                <div class="step-label">Payment</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">5</div>
+                <div class="step-label">Consent</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-content confirmation-section">
+            <div class="prediction-summary">
+              <div class="summary-score">94%</div>
+              <div class="summary-label">Success Probability</div>
+              <div class="summary-sublabel">Based on your dental health profile</div>
+            </div>
+
+            <div class="alert-box">
+              <div class="alert-title">🎉 EXCELLENT CHOICE</div>
+              <div class="alert-text">
+                Your AI assessment shows exceptional compatibility with this treatment. You're making a data-driven decision backed by 15,000+ similar successful cases.
+              </div>
+            </div>
+
+            <div class="section-title">Treatment Details</div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #dcfce7;">🦷</div>
+                <div class="info-title">Professional Teeth Cleaning</div>
+              </div>
+              <div class="info-text">
+                Comprehensive cleaning and whitening treatment with 2-3 shade improvement predicted.
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #dbeafe;">⏱️</div>
+                <div class="info-title">Expected Timeline</div>
+              </div>
+              <ul class="info-list">
+                <li>Week 1: Initial treatment session</li>
+                <li>Week 2-3: Optimal results visible</li>
+                <li>Month 3: Follow-up evaluation</li>
+                <li>6 Months+: Regular maintenance</li>
+              </ul>
+            </div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #fef3c7;">💰</div>
+                <div class="info-title">Investment</div>
+              </div>
+              <div class="info-text">
+                AED 250 (includes cleaning + whitening). Insurance may cover up to 40% (AED 100).
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #fce7f3;">✨</div>
+                <div class="info-title">Predicted Benefits</div>
+              </div>
+              <ul class="info-list">
+                <li>2-3 shades whiter within 7 days</li>
+                <li>86% increased confidence reported</li>
+                <li>45% reduced cavity risk</li>
+                <li>Results lasting 2-3 years</li>
+              </ul>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('personalized-plan')">Review Personalized Plan</button>
+            <button class="btn-secondary" style="margin-top: 12px;" onclick="navigateTo('predictor')">Consult Doctor First</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 2: PERSONALIZED TREATMENT PLAN ==================== -->
+        <div class="screen-view" id="personalized-plan">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('confirmation')">←</button>
+            <div class="page-title">Your Treatment Plan</div>
+            <button class="back-btn" style="background: transparent;">📋</button>
+          </div>
+
+          <div class="progress-steps">
+            <div class="steps-container">
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Confirm</div>
+              </div>
+              <div class="step active">
+                <div class="step-circle">2</div>
+                <div class="step-label">Plan</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">3</div>
+                <div class="step-label">Prepare</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">4</div>
+                <div class="step-label">Payment</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">5</div>
+                <div class="step-label">Consent</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-content plan-section">
+            <div style="background: linear-gradient(to bottom, var(--green), var(--green-light)); padding: 20px; color: #fff; text-align: center; margin-bottom: 24px;">
+              <div style="font-size: 14px; font-weight: 800; margin-bottom: 8px; opacity: 0.9;">AI-CUSTOMIZED PLAN</div>
+              <div style="font-size: 16px; line-height: 1.5;">Tailored specifically for your dental health profile</div>
+            </div>
+
+            <div class="plan-card">
+              <div class="plan-header">
+                <span>🎯</span>
+                <span>Treatment Goals</span>
+              </div>
+              <div class="plan-content">
+                Based on your assessment, we'll focus on removing plaque buildup, whitening teeth by 2-3 shades, and establishing a maintenance routine to prevent future cavity formation.
+              </div>
+            </div>
+
+            <div class="plan-card">
+              <div class="plan-header">
+                <span>📅</span>
+                <span>Session Schedule</span>
+              </div>
+              <div class="timeline-grid">
+                <div class="timeline-card">
+                  <div class="timeline-number">1</div>
+                  <div class="timeline-info">
+                    <h4>Initial Cleaning (45 min)</h4>
+                    <p>Deep scaling and polishing • Immediate results</p>
+                  </div>
+                </div>
+
+                <div class="timeline-card">
+                  <div class="timeline-number">2</div>
+                  <div class="timeline-info">
+                    <h4>Whitening Treatment (30 min)</h4>
+                    <p>Same day • Professional-grade whitening gel</p>
+                  </div>
+                </div>
+
+                <div class="timeline-card">
+                  <div class="timeline-number">3</div>
+                  <div class="timeline-info">
+                    <h4>Follow-up (Week 3)</h4>
+                    <p>Check progress • Touch-up if needed</p>
+                  </div>
+                </div>
+
+                <div class="timeline-card">
+                  <div class="timeline-number">4</div>
+                  <div class="timeline-info">
+                    <h4>Maintenance (Month 6)</h4>
+                    <p>Regular checkup • Ensure lasting results</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="plan-card">
+              <div class="plan-header">
+                <span>💊</span>
+                <span>Post-Treatment Care</span>
+              </div>
+              <div class="plan-content">
+                • Avoid staining foods/drinks for 48 hours<br/>
+                • Use prescribed toothpaste (fluoride)<br/>
+                • Brush twice daily, floss once<br/>
+                • Avoid very hot/cold foods for 24 hours
+              </div>
+            </div>
+
+            <div class="plan-card">
+              <div class="plan-header">
+                <span>👨‍⚕️</span>
+                <span>Assigned Doctor</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px;">
+                <div style="width: 52px; height: 52px; background: linear-gradient(135deg, var(--green), var(--green-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px;">👨‍⚕️</div>
+                <div>
+                  <div style="font-size: 16px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">Dr. Jean Moreau</div>
+                  <div style="font-size: 13px; color: var(--text-light);">General Dentist • 15 years exp.</div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('preparation')">Continue to Preparation</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 3: PRE-TREATMENT PREPARATION ==================== -->
+        <div class="screen-view" id="preparation">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('personalized-plan')">←</button>
+            <div class="page-title">Pre-Treatment Prep</div>
+          </div>
+
+          <div class="progress-steps">
+            <div class="steps-container">
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Confirm</div>
+              </div>
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Plan</div>
+              </div>
+              <div class="step active">
+                <div class="step-circle">3</div>
+                <div class="step-label">Prepare</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">4</div>
+                <div class="step-label">Payment</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">5</div>
+                <div class="step-label">Consent</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-content checklist-section">
+            <div class="progress-bar-container">
+              <div class="progress-label">
+                <span>Preparation Checklist</span>
+                <span>3 of 6 completed</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 50%;"></div>
+              </div>
+            </div>
+
+            <div class="section-title">Before Your Appointment</div>
+
+            <div class="checklist-item">
+              <div class="checkbox checked">✓</div>
+              <div class="checklist-content">
+                <h4>Medical History Updated</h4>
+                <p>Review and update any medications, allergies, or health conditions</p>
+              </div>
+            </div>
+
+            <div class="checklist-item">
+              <div class="checkbox checked">✓</div>
+              <div class="checklist-content">
+                <h4>Insurance Verified</h4>
+                <p>Confirm coverage details with your insurance provider</p>
+              </div>
+            </div>
+
+            <div class="checklist-item">
+              <div class="checkbox checked">✓</div>
+              <div class="checklist-content">
+                <h4>Appointment Confirmed</h4>
+                <p>You'll receive SMS and email reminders 24 hours before</p>
+              </div>
+            </div>
+
+            <div class="checklist-item">
+              <div class="checkbox"></div>
+              <div class="checklist-content">
+                <h4>Avoid Heavy Meal</h4>
+                <p>Eat light 2 hours before appointment for comfort</p>
+              </div>
+            </div>
+
+            <div class="checklist-item">
+              <div class="checkbox"></div>
+              <div class="checklist-content">
+                <h4>Brush Before Visit</h4>
+                <p>Brush and floss thoroughly before arriving</p>
+              </div>
+            </div>
+
+            <div class="checklist-item">
+              <div class="checkbox"></div>
+              <div class="checklist-content">
+                <h4>Bring ID & Insurance Card</h4>
+                <p>Emirates ID and insurance card required</p>
+              </div>
+            </div>
+
+            <div class="section-title">What to Expect</div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #dcfce7;">⏱️</div>
+                <div class="info-title">Arrive 15 Minutes Early</div>
+              </div>
+              <div class="info-text">
+                Complete any remaining paperwork and settle into the treatment room.
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #dbeafe;">🦷</div>
+                <div class="info-title">Treatment Duration</div>
+              </div>
+              <div class="info-text">
+                Total time: 75 minutes (45 min cleaning + 30 min whitening). You can relax, listen to music, or watch TV.
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-header">
+                <div class="info-icon" style="background: #fef3c7;">💊</div>
+                <div class="info-title">Mild Sensitivity Possible</div>
+              </div>
+              <div class="info-text">
+                Some patients experience temporary sensitivity for 24-48 hours. We'll provide desensitizing gel if needed.
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('payment')">Proceed to Payment</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 4: PAYMENT SETUP ==================== -->
+        <div class="screen-view" id="payment">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('preparation')">←</button>
+            <div class="page-title">Payment Setup</div>
+          </div>
+
+          <div class="progress-steps">
+            <div class="steps-container">
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Confirm</div>
+              </div>
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Plan</div>
+              </div>
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Prepare</div>
+              </div>
+              <div class="step active">
+                <div class="step-circle">4</div>
+                <div class="step-label">Payment</div>
+              </div>
+              <div class="step">
+                <div class="step-circle">5</div>
+                <div class="step-label">Consent</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-content payment-section">
+            <div class="cost-summary">
+              <div style="font-size: 14px; font-weight: 800; margin-bottom: 16px; opacity: 0.9;">COST BREAKDOWN</div>
+              
+              <div class="cost-row">
+                <div class="cost-label">Professional Cleaning</div>
+                <div class="cost-value">AED 150</div>
+              </div>
+
+              <div class="cost-row">
+                <div class="cost-label">Whitening Treatment</div>
+                <div class="cost-value">AED 100</div>
+              </div>
+
+              <div class="cost-row">
+                <div class="cost-label">Subtotal</div>
+                <div class="cost-value">AED 250</div>
+              </div>
+
+              <div class="cost-row">
+                <div class="cost-label">Insurance Coverage (40%)</div>
+                <div class="cost-value">- AED 100</div>
+              </div>
+
+              <div class="cost-row">
+                <div class="cost-label">Your Total</div>
+                <div class="cost-value">AED 150</div>
+              </div>
+            </div>
+
+            <div class="section-title">Payment Method</div>
+
+            <div class="payment-option selected">
+              <div class="radio-btn"></div>
+              <div class="payment-info">
+                <h4>💳 Credit/Debit Card</h4>
+                <p>Visa, Mastercard, Amex accepted</p>
+              </div>
+            </div>
+
+            <div class="payment-option">
+              <div class="radio-btn"></div>
+              <div class="payment-info">
+                <h4>📱 Apple Pay / Google Pay</h4>
+                <p>Fast and secure digital wallet</p>
+              </div>
+            </div>
+
+            <div class="payment-option">
+              <div class="radio-btn"></div>
+              <div class="payment-info">
+                <h4>🏦 Insurance Direct Billing</h4>
+                <p>Pay only your portion (AED 150)</p>
+              </div>
+            </div>
+
+            <div class="payment-option">
+              <div class="radio-btn"></div>
+              <div class="payment-info">
+                <h4>💰 Pay at Clinic</h4>
+                <p>Cash or card accepted on-site</p>
+              </div>
+            </div>
+
+            <div class="alert-box">
+              <div class="alert-title">🔒 SECURE PAYMENT</div>
+              <div class="alert-text">
+                All transactions are encrypted and PCI-DSS compliant. Your payment information is never stored.
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('consent')">Continue to Consent Forms</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 5: CONSENT FORMS ==================== -->
+        <div class="screen-view" id="consent">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('payment')">←</button>
+            <div class="page-title">Consent Forms</div>
+          </div>
+
+          <div class="progress-steps">
+            <div class="steps-container">
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Confirm</div>
+              </div>
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Plan</div>
+              </div>
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Prepare</div>
+              </div>
+              <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">Payment</div>
+              </div>
+              <div class="step active">
+                <div class="step-circle">5</div>
+                <div class="step-label">Consent</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-content consent-section">
+            <div style="background: var(--bg-light); padding: 18px 20px; border-bottom: 2px solid var(--border); margin-bottom: 24px;">
+              <div style="font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 6px;">REQUIRED DOCUMENTS</div>
+              <div style="font-size: 13px; color: var(--text-light);">Please review and sign all consent forms before treatment</div>
+            </div>
+
+            <div class="consent-card">
+              <div class="consent-header">
+                <div class="consent-title">Treatment Consent Form</div>
+                <div class="consent-badge">Required</div>
+              </div>
+              <div class="consent-text">
+                I authorize Dr. Jean Moreau to perform professional teeth cleaning and whitening treatment. I understand the procedure, risks (temporary sensitivity), benefits (2-3 shades whiter), and alternatives have been explained to me. I consent to this treatment and acknowledge I've had all my questions answered...
+              </div>
+              <div class="consent-actions">
+                <button class="consent-btn btn-read">Read Full</button>
+                <button class="consent-btn btn-sign">✓ Sign</button>
+              </div>
+            </div>
+
+            <div class="consent-card">
+              <div class="consent-header">
+                <div class="consent-title">Medical History Declaration</div>
+                <div class="consent-badge">Required</div>
+              </div>
+              <div class="consent-text">
+                I confirm that all information provided in my medical history is accurate and complete. I understand that withholding medical information may affect treatment safety and effectiveness. I will inform the clinic immediately of any changes to my health status...
+              </div>
+              <div class="consent-actions">
+                <button class="consent-btn btn-read">Read Full</button>
+                <button class="consent-btn btn-sign">✓ Sign</button>
+              </div>
+            </div>
+
+            <div class="consent-card">
+              <div class="consent-header">
+                <div class="consent-title">Privacy & Data Protection</div>
+                <div class="consent-badge">Required</div>
+              </div>
+              <div class="consent-text">
+                I consent to the collection, storage, and processing of my personal health information in accordance with UAE data protection laws. I understand my data will be kept confidential and used only for treatment purposes...
+              </div>
+              <div class="consent-actions">
+                <button class="consent-btn btn-read">Read Full</button>
+                <button class="consent-btn btn-sign">✓ Sign</button>
+              </div>
+            </div>
+
+            <div class="signature-pad">
+              <div class="signature-icon">✍️</div>
+              <div class="signature-text">Tap to add digital signature</div>
+            </div>
+
+            <div class="alert-box">
+              <div class="alert-title">✓ ALL FORMS SIGNED</div>
+              <div class="alert-text">
+                Your digital signatures have been securely recorded. You can download copies of all signed documents.
+              </div>
+            </div>
+
+            <button class="btn-primary" onclick="navigateTo('final-confirmation')">Complete Booking</button>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 6: FINAL CONFIRMATION ==================== -->
+        <div class="screen-view" id="final-confirmation">
+          <div class="screen-content final-section">
+            <div class="success-animation">✓</div>
+            
+            <h2 class="success-title">Treatment Confirmed!</h2>
+            <p class="success-subtitle">Your treatment is scheduled and ready to go. We're excited to help you achieve your dental health goals.</p>
+
+            <div class="confirmation-box">
+              <div class="confirmation-row">
+                <div class="confirmation-label">Booking ID</div>
+                <div class="confirmation-value">#TRT-94527</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Treatment</div>
+                <div class="confirmation-value">Cleaning + Whitening</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Doctor</div>
+                <div class="confirmation-value">Dr. Jean Moreau</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Date & Time</div>
+                <div class="confirmation-value">Dec 30, 10:00 AM</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Clinic</div>
+                <div class="confirmation-value">Dubai Healthcare City</div>
+              </div>
+              <div class="confirmation-row">
+                <div class="confirmation-label">Total Cost</div>
+                <div class="confirmation-value">AED 150</div>
+              </div>
+            </div>
+
+            <div class="next-steps-card">
+              <h3>What Happens Next?</h3>
+              
+              <div class="step-item">
+                <div class="step-number">1</div>
+                <div class="step-text">You'll receive SMS and email confirmations with all details within 5 minutes</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">2</div>
+                <div class="step-text">Download your treatment plan and consent forms from your dashboard</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">3</div>
+                <div class="step-text">Get a reminder 24 hours before your appointment with prep instructions</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">4</div>
+                <div class="step-text">Check in using your Booking ID when you arrive at the clinic</div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">5</div>
+                <div class="step-text">Enjoy your new smile and track your results in the app!</div>
+              </div>
+            </div>
+
+            <button class="btn-primary">Add to Calendar</button>
+            <button class="btn-secondary" style="margin-top: 12px;">Download Confirmation (PDF)</button>
+            <button class="btn-secondary" style="margin-top: 12px;" onclick="goto('main_page.html')">Back to Home</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+
+  function goto(page){
+    location.href = "./" + page;
+  }
+let currentScreen = 'confirmation';
+
+function navigateTo(screenId) {
+  const current = document.getElementById(currentScreen);
+  const next = document.getElementById(screenId);
+  
+  if (!next) {
+    console.error('Screen not found:', screenId);
+    return;
+  }
+  
+  current.classList.remove('active');
+  next.classList.add('active');
+  
+  currentScreen = screenId;
+  
+  const content = next.querySelector('.screen-content');
+  if (content) {
+    content.scrollTop = 0;
+  }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('Proceed with Treatment loaded');
+});
+</script>
+
+</body>
+</html>

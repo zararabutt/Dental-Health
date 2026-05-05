@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Account Created | DentalCare</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --secondary: #ef4444;
+  --accent: #f59e0b;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+  --shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container { max-width: 420px; width: 100%; }
+
+.phone {
+  width: 100%; max-width: 390px; height: 844px;
+  background: #1a1a1a; border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+  margin: 0 auto; position: relative;
+}
+.phone::before {
+  content: '';
+  position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 150px; height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px; z-index: 100;
+}
+
+.screen {
+  width: 100%; height: 100%;
+  background: #fff; border-radius: 35px;
+  overflow: hidden; display: flex; flex-direction: column;
+  position: relative;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 44px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  position: relative; z-index: 5;
+}
+.status-time { font-family: 'Sora',sans-serif; font-size: 15px; font-weight: 700; color: #fff; }
+.status-icons { display: flex; gap: 6px; font-size: 16px; color: #fff; }
+
+/* Scrollable content */
+.screen-content {
+  flex: 1; overflow-y: auto; background: var(--bg-light);
+}
+.screen-content::-webkit-scrollbar { width: 3px; }
+.screen-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+
+/* ── HERO BANNER ── */
+.hero-banner {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  padding: 28px 24px 36px;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.hero-banner::before {
+  content: '';
+  position: absolute; top: -70px; right: -50px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+}
+.hero-banner::after {
+  content: '';
+  position: absolute; bottom: -60px; left: -50px;
+  width: 180px; height: 180px; border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+
+.success-ring {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+  border: 3px solid rgba(255,255,255,0.35);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px; margin-bottom: 16px;
+  position: relative; z-index: 1;
+  animation: popIn 0.55s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn {
+  from { transform: scale(0.3); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+.hero-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 24px; font-weight: 800; color: #fff;
+  margin-bottom: 6px; position: relative; z-index: 1;
+}
+.hero-sub {
+  font-size: 13px; color: rgba(255,255,255,0.85);
+  font-weight: 600; line-height: 1.55;
+  position: relative; z-index: 1; max-width: 260px;
+}
+
+/* ── CARD SHELL ── */
+.card {
+  background: #fff; border: 2px solid var(--border);
+  border-radius: 20px; margin: 0 16px 14px;
+  padding: 18px;
+}
+
+/* ── PROFILE ROW ── */
+.profile-row {
+  display: flex; align-items: center; gap: 14px;
+}
+.avatar {
+  width: 54px; height: 54px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #d97706);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora',sans-serif; font-size: 20px;
+  font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.profile-name {
+  font-family: 'Sora',sans-serif; font-size: 17px;
+  font-weight: 800; color: var(--text-dark); margin-bottom: 3px;
+}
+.profile-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #d1fae5; border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px; font-weight: 800; color: var(--primary);
+}
+
+/* ── DETAIL GRID ── */
+.detail-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-top: 16px;
+}
+.detail-tile {
+  background: var(--bg-light); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 12px 14px;
+}
+.detail-tile-label {
+  font-size: 10px; font-weight: 800; color: var(--text-light);
+  text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;
+}
+.detail-tile-val {
+  font-family: 'Sora',sans-serif;
+  font-size: 13px; font-weight: 800; color: var(--text-dark);
+  line-height: 1.3;
+}
+.detail-tile-val.green { color: var(--primary); }
+
+/* ── SECTION DIVIDER ── */
+.card-title {
+  font-family: 'Sora',sans-serif; font-size: 14px; font-weight: 800;
+  color: var(--text-dark); margin-bottom: 14px;
+  padding-bottom: 10px; border-bottom: 1.5px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* ── INFO ROWS ── */
+.info-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.info-row:last-child { border-bottom: none; padding-bottom: 0; }
+.info-key {
+  font-size: 12px; font-weight: 700; color: var(--text-light);
+  display: flex; align-items: center; gap: 7px;
+}
+.info-val {
+  font-size: 13px; font-weight: 800; color: var(--text-dark);
+  text-align: right;
+}
+
+/* ── REWARDS BANNER ── */
+.rewards-banner {
+  background: linear-gradient(135deg, var(--accent), #d97706);
+  border-radius: 20px; margin: 0 16px 14px;
+  padding: 18px 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+.rewards-pts {
+  font-family: 'Sora',sans-serif; font-size: 32px; font-weight: 800;
+  color: #fff; line-height: 1;
+}
+.rewards-label {
+  font-family: 'Sora',sans-serif; font-size: 14px; font-weight: 800;
+  color: #fff; margin-bottom: 3px;
+}
+.rewards-sub { font-size: 12px; color: rgba(255,255,255,0.82); font-weight: 600; }
+
+/* ── QUICK ACTIONS ── */
+.action-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin: 0 16px 14px;
+}
+.action-tile {
+  background: #fff; border: 2px solid var(--border);
+  border-radius: 16px; padding: 16px;
+  text-align: center; cursor: pointer;
+  transition: all 0.18s;
+}
+.action-tile:active { transform: scale(0.97); border-color: var(--primary-light); }
+.action-tile-icon { font-size: 26px; margin-bottom: 7px; }
+.action-tile-label {
+  font-size: 12px; font-weight: 800; color: var(--text-dark); line-height: 1.35;
+}
+
+/* ── STICKY CTA ── */
+.cta-bar {
+  position: absolute; bottom: 0; left: 12px; right: 12px;
+  padding: 14px 16px 24px;
+  background: linear-gradient(to top, #fff 70%, transparent);
+  border-radius: 0 0 35px 35px;
+  z-index: 30;
+}
+.btn-primary {
+  width: 100%; padding: 18px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none; border-radius: 16px;
+  color: #fff; font-size: 16px; font-weight: 800;
+  font-family: 'Plus Jakarta Sans',sans-serif;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(15,110,86,0.3);
+  transition: transform 0.15s;
+}
+.btn-primary:active { transform: scale(0.98); }
+
+/* padding buffer for last card above CTA */
+.bottom-buffer { height: 90px; }
+
+@media (max-width: 480px) {
+  body { padding: 20px 10px; }
+  .phone { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <div class="screen-content">
+
+        <!-- ── HERO ── -->
+        <div class="hero-banner">
+          <div class="success-ring">🎉</div>
+          <div class="hero-title">Account Created!</div>
+          <div class="hero-sub">Welcome to DentalCare, Jamal. Your profile is ready and your smile journey starts now.</div>
+        </div>
+
+        <div style="height:16px;"></div>
+
+        <!-- ── PROFILE CARD ── -->
+        <div class="card">
+          <div class="profile-row">
+            <div class="avatar">JH</div>
+            <div>
+              <div class="profile-name">Jamal Hashmi</div>
+              <div class="profile-badge">✓ Verified Account</div>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-tile">
+              <div class="detail-tile-label">📧 Email</div>
+              <div class="detail-tile-val">jamal.hashmi<br>@email.com</div>
+            </div>
+            <div class="detail-tile">
+              <div class="detail-tile-label">📱 Mobile</div>
+              <div class="detail-tile-val">+971 50<br>123 4567</div>
+            </div>
+            <div class="detail-tile">
+              <div class="detail-tile-label">🎂 Date of Birth</div>
+              <div class="detail-tile-val">14 Jun 1988</div>
+            </div>
+            <div class="detail-tile">
+              <div class="detail-tile-label">🆔 Emirates ID</div>
+              <div class="detail-tile-val">784-1988-<br>XXXXXXX-1</div>
+            </div>
+            <div class="detail-tile">
+              <div class="detail-tile-label">⚧ Gender</div>
+              <div class="detail-tile-val">Male</div>
+            </div>
+            <div class="detail-tile">
+              <div class="detail-tile-label">🏅 Membership</div>
+              <div class="detail-tile-val green">Silver Member</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ACCOUNT INFO CARD ── -->
+        <div class="card">
+          <div class="card-title">🏥 Account Details</div>
+          <div class="info-row">
+            <div class="info-key"><span>🆔</span> Account ID</div>
+            <div class="info-val">#DC-2026-08871</div>
+          </div>
+          <div class="info-row">
+            <div class="info-key"><span>📅</span> Registered On</div>
+            <div class="info-val">1 May 2026</div>
+          </div>
+          <div class="info-row">
+            <div class="info-key"><span>🛡️</span> Insurance</div>
+            <div class="info-val">DHA · 40% Coverage</div>
+          </div>
+          <div class="info-row">
+            <div class="info-key"><span>📍</span> Preferred Clinic</div>
+            <div class="info-val">Dubai Marina</div>
+          </div>
+          <div class="info-row">
+            <div class="info-key"><span>🔒</span> Data Compliance</div>
+            <div class="info-val" style="color:var(--primary);">UAE PDPL · DHA</div>
+          </div>
+        </div>
+
+        <!-- ── REWARDS BANNER ── -->
+        <div class="rewards-banner">
+          <div>
+            <div class="rewards-pts">500</div>
+            <div style="font-size:11px; color:rgba(255,255,255,0.75); font-weight:700; margin-top:2px;">Points</div>
+          </div>
+          <div style="flex:1;">
+            <div class="rewards-label">🎁 Welcome Bonus Unlocked!</div>
+            <div class="rewards-sub">Use 500 points on your first appointment for an instant discount.</div>
+          </div>
+        </div>
+
+        
+
+        <div class="bottom-buffer"></div>
+      </div>
+
+      <!-- ── CTA ── -->
+      <div class="cta-bar">
+        <button class="btn-primary" onclick="goto('main_page.html')">Go to Home Dashboard →</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+
+
+    function goto(page){
+    location.href = "./" + page;
+  }
+</script>
+</body>
+</html>
+

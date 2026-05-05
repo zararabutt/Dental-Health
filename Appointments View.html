@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Appointments - View Schedule | DentalCare</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #0f6e56;
+  --primary-light: #1d9e75;
+  --secondary: #ef4444;
+  --secondary-light: #f87171;
+  --accent: #f59e0b;
+  --text-dark: #1a2744;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --bg-light: #f8fafb;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.app-container {
+  max-width: 420px;
+  width: 100%;
+  position: relative;
+}
+
+.phone {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  background: #1a1a1a;
+  border-radius: 45px;
+  padding: 12px;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+  margin: 0 auto;
+  position: relative;
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 150px; height: 30px;
+  background: #1a1a1a;
+  border-radius: 0 0 20px 20px;
+  z-index: 100;
+}
+
+.screen {
+  width: 100%; height: 100%;
+  background: #fff;
+  border-radius: 35px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.status-bar {
+  height: 44px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  position: relative;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.status-time {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.status-icons { display: flex; gap: 6px; font-size: 16px; }
+
+/* ── TOP NAV ── */
+.top-nav {
+  padding: 14px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--bg-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+}
+
+.page-title {
+  flex: 1;
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+/* ── SCREEN CONTENT ── */
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--bg-light);
+}
+
+.screen-content::-webkit-scrollbar { width: 4px; }
+.screen-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+
+/* ── SCREENS WRAPPER ── */
+.screens-wrapper { flex: 1; position: relative; overflow: hidden; }
+
+.screen-view {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.screen-view.active { display: flex; opacity: 1; transform: translateX(0); }
+.screen-view.prev   { transform: translateX(-100%); }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 80px;
+  background: #fff;
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0 12px;
+  border-radius: 0 0 35px 35px;
+  z-index: 40;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: pointer; gap: 6px;
+}
+
+.nav-icon { font-size: 24px; opacity: 0.4; transition: all 0.2s; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-label { font-size: 11px; font-weight: 700; color: #94a3b8; }
+.nav-item.active .nav-label { color: var(--primary-light); }
+
+/* ── BUTTONS ── */
+.btn-primary {
+  width: 100%; padding: 18px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none; border-radius: 14px;
+  color: #fff; font-size: 16px; font-weight: 800;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer; box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-secondary {
+  width: 100%; padding: 16px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-size: 15px; font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* ══════════════════════════════════════════
+   APPOINTMENTS SCREEN — VIEW SCHEDULE
+══════════════════════════════════════════ */
+
+/* Summary strip */
+.appt-summary-strip {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  padding: 18px 20px;
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.summary-pill {
+  flex: 1;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.summary-pill-count {
+  font-family: 'Sora', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.summary-pill-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.85);
+  font-weight: 700;
+}
+
+/* Month navigation */
+.month-nav {
+  background: #fff;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.month-arrow {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: var(--bg-light);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.month-label {
+  font-family: 'Sora', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+/* Week strip */
+.week-strip {
+  background: #fff;
+  padding: 10px 20px 14px;
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.week-strip::-webkit-scrollbar { display: none; }
+
+.day-pill {
+  min-width: 48px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 5px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.day-pill-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-light);
+  text-transform: uppercase;
+}
+
+.day-pill-num {
+  font-family: 'Sora', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.day-pill-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.day-pill.has-appt .day-pill-dot {
+  background: var(--primary-light);
+}
+
+.day-pill.active {
+  background: var(--primary);
+}
+.day-pill.active .day-pill-name { color: rgba(255,255,255,0.8); }
+.day-pill.active .day-pill-num { color: #fff; }
+.day-pill.active .day-pill-dot { background: rgba(255,255,255,0.6); }
+
+.day-pill.today:not(.active) {
+  background: rgba(29, 158, 117, 0.08);
+}
+.day-pill.today:not(.active) .day-pill-num {
+  color: var(--primary);
+}
+
+/* Filter tabs */
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 16px 20px 0;
+}
+
+.filter-tab {
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 2px solid var(--border);
+  background: #fff;
+  color: var(--text-light);
+  transition: all 0.2s;
+}
+
+.filter-tab.active {
+  background: var(--text-dark);
+  border-color: var(--text-dark);
+  color: #fff;
+}
+
+/* Appointment list */
+.appt-list {
+  padding: 16px 20px 100px;
+}
+
+.appt-date-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 16px 0 10px;
+}
+
+.appt-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 12px;
+  border: 2px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.appt-card:active { transform: scale(0.985); border-color: var(--primary-light); }
+
+.appt-card-accent {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  border-radius: 20px 0 0 20px;
+}
+
+.appt-card-accent.confirmed { background: var(--primary); }
+.appt-card-accent.pending   { background: var(--accent); }
+.appt-card-accent.cancelled { background: #94a3b8; }
+.appt-card-accent.completed { background: #3b82f6; }
+
+.appt-card-inner {
+  padding-left: 14px;
+}
+
+.appt-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.appt-type-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.appt-icon-wrap {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.appt-icon-wrap.teal   { background: #d1fae5; }
+.appt-icon-wrap.yellow { background: #fef3c7; }
+.appt-icon-wrap.blue   { background: #dbeafe; }
+.appt-icon-wrap.pink   { background: #fce7f3; }
+.appt-icon-wrap.slate  { background: #f1f5f9; }
+
+.appt-name {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 3px;
+}
+
+.appt-service {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+.appt-status-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.badge-confirmed { background: #d1fae5; color: #065f46; }
+.badge-pending   { background: #fef3c7; color: #92400e; }
+.badge-cancelled { background: #f1f5f9; color: #475569; }
+.badge-completed { background: #dbeafe; color: #1e40af; }
+
+.appt-meta-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.appt-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-light);
+}
+
+.appt-meta-item span { font-size: 14px; }
+
+.appt-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.appt-action-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  border: none;
+  transition: all 0.2s;
+}
+
+.btn-reschedule {
+  background: var(--bg-light);
+  border: 1.5px solid var(--border);
+  color: var(--text-dark);
+}
+
+.btn-cancel-appt {
+  background: #fef2f2;
+  border: 1.5px solid #fecaca;
+  color: var(--secondary);
+}
+
+.btn-checkin {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: #fff;
+}
+
+.btn-directions {
+  background: #eff6ff;
+  border: 1.5px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+.btn-rebook {
+  background: #f0fdf4;
+  border: 1.5px solid #bbf7d0;
+  color: #15803d;
+}
+
+/* Doctor info strip */
+.doctor-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-light);
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.doctor-avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.doctor-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 2px;
+}
+
+.doctor-spec {
+  font-size: 11px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.doctor-rating {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+.empty-sub { font-size: 14px; color: var(--text-light); margin-bottom: 24px; }
+
+/* FAB */
+.fab {
+  position: absolute;
+  bottom: 90px;
+  right: 20px;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  box-shadow: 0 8px 24px rgba(15,110,86,0.4);
+  cursor: pointer;
+  z-index: 35;
+  border: none;
+  color: #fff;
+  transition: transform 0.2s;
+}
+.fab:active { transform: scale(0.92); }
+
+/* ══════════════════════════════════════════
+   RESCHEDULE MODAL SCREEN
+══════════════════════════════════════════ */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15,23,42,0.55);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: flex-end;
+  z-index: 200;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal-sheet {
+  background: #fff;
+  border-radius: 28px 28px 0 0;
+  padding: 0 0 32px;
+  width: 100%;
+  max-height: 88%;
+  overflow-y: auto;
+  animation: slideUp 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.modal-handle {
+  width: 40px; height: 4px;
+  border-radius: 2px;
+  background: #e2e8f0;
+  margin: 12px auto 20px;
+}
+
+.modal-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-dark);
+  padding: 0 20px;
+  margin-bottom: 6px;
+}
+
+.modal-sub {
+  font-size: 13px;
+  color: var(--text-light);
+  padding: 0 20px;
+  margin-bottom: 20px;
+}
+
+.modal-section-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0 20px;
+  margin-bottom: 10px;
+}
+
+.time-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0 20px;
+  margin-bottom: 20px;
+}
+
+.time-slot {
+  padding: 12px 6px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-dark);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.time-slot.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.time-slot.unavailable {
+  background: var(--bg-light);
+  color: #cbd5e1;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.reason-chips-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 20px;
+  margin-bottom: 20px;
+}
+
+.reason-chip {
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 2px solid var(--border);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.reason-chip.selected {
+  background: #d1fae5;
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.modal-actions {
+  padding: 0 20px;
+  display: flex;
+  gap: 10px;
+}
+
+/* ══════════════════════════════════════════
+   DETAIL SCREEN
+══════════════════════════════════════════ */
+.detail-hero {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  padding: 24px 20px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.detail-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.2);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 16px;
+}
+
+.detail-hero-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.detail-hero-sub {
+  font-size: 14px;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+.detail-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 20px 20px 0;
+}
+
+.info-tile {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.info-tile-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.info-tile-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.info-tile-sub {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+.detail-section {
+  padding: 20px;
+}
+
+.detail-section-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.prep-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.prep-bullet {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #d1fae5;
+  color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.prep-text { font-size: 13px; font-weight: 600; color: var(--text-dark); line-height: 1.5; }
+
+.map-placeholder {
+  background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+  border-radius: 16px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin-bottom: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.map-placeholder::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,0.2) 20px, rgba(255,255,255,0.2) 40px);
+}
+
+.clinic-address {
+  font-size: 13px;
+  color: var(--text-light);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  body { padding: 20px 10px; }
+  .phone { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="phone">
+    <div class="screen">
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">📶 🔋</div>
+      </div>
+
+      <div class="screens-wrapper">
+
+        <!-- ════════════════════════════════════
+             SCREEN A: APPOINTMENTS — VIEW SCHEDULE
+        ════════════════════════════════════ -->
+        <div class="screen-view active" id="appt-schedule">
+
+          <!-- Top Nav -->
+          <div class="top-nav">
+            <button class="back-btn" onclick="goto('main_page.html')">←</button>
+            <div class="page-title">My Appointments</div>
+            <button class="back-btn" style="background:transparent; font-size:18px;" onclick="goto('Book_NewAppointment.html')">＋</button>
+          </div>
+
+          <!-- Summary Strip -->
+          <div class="appt-summary-strip">
+            <div class="summary-pill">
+              <div class="summary-pill-count">2</div>
+              <div class="summary-pill-label">Upcoming</div>
+            </div>
+            <div class="summary-pill">
+              <div class="summary-pill-count">1</div>
+              <div class="summary-pill-label">Pending</div>
+            </div>
+            <div class="summary-pill">
+              <div class="summary-pill-count">8</div>
+              <div class="summary-pill-label">Completed</div>
+            </div>
+          </div>
+
+          <!-- Month Nav -->
+          <div class="month-nav">
+            <button class="month-arrow">‹</button>
+            <div class="month-label">May 2026</div>
+            <button class="month-arrow">›</button>
+          </div>
+
+          <!-- Week Strip -->
+          <div class="week-strip">
+            <div class="day-pill" onclick="selectDay(this)">
+              <div class="day-pill-name">Sun</div>
+              <div class="day-pill-num">26</div>
+              <div class="day-pill-dot"></div>
+            </div>
+            <div class="day-pill" onclick="selectDay(this)">
+              <div class="day-pill-name">Mon</div>
+              <div class="day-pill-num">27</div>
+              <div class="day-pill-dot"></div>
+            </div>
+            <div class="day-pill has-appt" onclick="selectDay(this)">
+              <div class="day-pill-name">Tue</div>
+              <div class="day-pill-num">28</div>
+              <div class="day-pill-dot"></div>
+            </div>
+            <div class="day-pill has-appt today" onclick="selectDay(this)">
+              <div class="day-pill-name">Wed</div>
+              <div class="day-pill-num">29</div>
+              <div class="day-pill-dot"></div>
+            </div>
+            <div class="day-pill active has-appt" onclick="selectDay(this)">
+              <div class="day-pill-name">Thu</div>
+              <div class="day-pill-num">01</div>
+              <div class="day-pill-dot"></div>
+            </div>
+            <div class="day-pill has-appt" onclick="selectDay(this)">
+              <div class="day-pill-name">Fri</div>
+              <div class="day-pill-num">02</div>
+              <div class="day-pill-dot"></div>
+            </div>
+            <div class="day-pill" onclick="selectDay(this)">
+              <div class="day-pill-name">Sat</div>
+              <div class="day-pill-num">03</div>
+              <div class="day-pill-dot"></div>
+            </div>
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="screen-content">
+            <div class="filter-tabs">
+              <div class="filter-tab active" onclick="selectTab(this)">All</div>
+              <div class="filter-tab" onclick="selectTab(this)">Upcoming</div>
+              <div class="filter-tab" onclick="selectTab(this)">Pending</div>
+              <div class="filter-tab" onclick="selectTab(this)">Past</div>
+            </div>
+
+            <div class="appt-list">
+
+              <!-- === TODAY SECTION === -->
+              <div class="appt-date-label">Today — Thursday, 1 May</div>
+
+              <!-- Card 1: Confirmed -->
+              <div class="appt-card" onclick="navigateTo('appt-detail')">
+                <div class="appt-card-accent confirmed"></div>
+                <div class="appt-card-inner">
+                  <div class="appt-card-top">
+                    <div class="appt-type-row">
+                      <div class="appt-icon-wrap teal">🦷</div>
+                      <div>
+                        <div class="appt-name">Teeth Cleaning</div>
+                        <div class="appt-service">Routine Scaling & Polish</div>
+                      </div>
+                    </div>
+                    <div class="appt-status-badge badge-confirmed">Confirmed</div>
+                  </div>
+
+                  <div class="doctor-strip">
+                    <div class="doctor-avatar" style="background: linear-gradient(135deg, #0f6e56, #1d9e75);">DS</div>
+                    <div>
+                      <div class="doctor-name">Dr. Sarah Al-Mansoori</div>
+                      <div class="doctor-spec">General Dentistry</div>
+                    </div>
+                    <div class="doctor-rating">⭐ 4.9</div>
+                  </div>
+
+                  <div class="appt-meta-row">
+                    <div class="appt-meta-item"><span>🕐</span> 10:30 AM</div>
+                    <div class="appt-meta-item"><span>⏱</span> 45 min</div>
+                    <div class="appt-meta-item"><span>📍</span> Dubai Marina</div>
+                  </div>
+
+                  <div class="appt-card-actions">
+                    <button class="appt-action-btn btn-directions" onclick="event.stopPropagation()">📍 Directions</button>
+                    <button class="appt-action-btn btn-reschedule" onclick="event.stopPropagation(); openReschedule()">🔄 Reschedule</button>
+                    <button class="appt-action-btn btn-checkin" onclick="event.stopPropagation()">✓ Check-in</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- === UPCOMING SECTION === -->
+              <div class="appt-date-label">Friday, 2 May</div>
+
+              <!-- Card 2: Pending -->
+              <div class="appt-card" onclick="navigateTo('appt-detail')">
+                <div class="appt-card-accent pending"></div>
+                <div class="appt-card-inner">
+                  <div class="appt-card-top">
+                    <div class="appt-type-row">
+                      <div class="appt-icon-wrap yellow">😬</div>
+                      <div>
+                        <div class="appt-name">Teeth Whitening</div>
+                        <div class="appt-service">LED Power Whitening</div>
+                      </div>
+                    </div>
+                    <div class="appt-status-badge badge-pending">Pending</div>
+                  </div>
+
+                  <div class="doctor-strip">
+                    <div class="doctor-avatar" style="background: linear-gradient(135deg, #d97706, #f59e0b);">NK</div>
+                    <div>
+                      <div class="doctor-name">Dr. Nadia Khalil</div>
+                      <div class="doctor-spec">Cosmetic Dentistry</div>
+                    </div>
+                    <div class="doctor-rating">⭐ 4.8</div>
+                  </div>
+
+                  <div class="appt-meta-row">
+                    <div class="appt-meta-item"><span>🕑</span> 2:00 PM</div>
+                    <div class="appt-meta-item"><span>⏱</span> 90 min</div>
+                    <div class="appt-meta-item"><span>📍</span> JBR Clinic</div>
+                  </div>
+
+                  <div class="appt-meta-row" style="margin-bottom: 14px;">
+                    <div class="appt-meta-item" style="background: #fef3c7; padding: 6px 12px; border-radius: 10px;">
+                      <span>⚠️</span>
+                      <span style="color: #92400e;">Awaiting clinic confirmation</span>
+                    </div>
+                  </div>
+
+                  <div class="appt-card-actions">
+                    <button class="appt-action-btn btn-reschedule" onclick="event.stopPropagation(); openReschedule()">🔄 Reschedule</button>
+                    <button class="appt-action-btn btn-cancel-appt" onclick="event.stopPropagation()">✕ Cancel</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- === COMPLETED SECTION === -->
+              <div class="appt-date-label">Past Appointments</div>
+
+              <!-- Card 3: Completed -->
+              <div class="appt-card" onclick="navigateTo('appt-detail')">
+                <div class="appt-card-accent completed"></div>
+                <div class="appt-card-inner">
+                  <div class="appt-card-top">
+                    <div class="appt-type-row">
+                      <div class="appt-icon-wrap blue">🩻</div>
+                      <div>
+                        <div class="appt-name">Dental X-Ray</div>
+                        <div class="appt-service">Full Mouth Radiograph</div>
+                      </div>
+                    </div>
+                    <div class="appt-status-badge badge-completed">Completed</div>
+                  </div>
+
+                  <div class="appt-meta-row">
+                    <div class="appt-meta-item"><span>📅</span> Tue, 28 Apr</div>
+                    <div class="appt-meta-item"><span>🕙</span> 11:00 AM</div>
+                    <div class="appt-meta-item"><span>📍</span> Business Bay</div>
+                  </div>
+
+                  <div style="background: #eff6ff; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px;">
+                    <div style="font-size: 12px; font-weight: 800; color: #1e40af; margin-bottom: 2px;">Treatment Notes</div>
+                    <div style="font-size: 12px; color: #3b82f6;">No cavities detected. Mild calculus buildup — cleaning recommended.</div>
+                  </div>
+
+                  <div class="appt-card-actions">
+                    <button class="appt-action-btn btn-rebook" onclick="event.stopPropagation()">♻️ Re-book</button>
+                    <button class="appt-action-btn btn-directions" onclick="event.stopPropagation()">📄 View Report</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 4: Completed -->
+              <div class="appt-card" onclick="navigateTo('appt-detail')">
+                <div class="appt-card-accent" style="background:#94a3b8;"></div>
+                <div class="appt-card-inner">
+                  <div class="appt-card-top">
+                    <div class="appt-type-row">
+                      <div class="appt-icon-wrap slate">💉</div>
+                      <div>
+                        <div class="appt-name">Root Canal</div>
+                        <div class="appt-service">Endodontic Treatment</div>
+                      </div>
+                    </div>
+                    <div class="appt-status-badge badge-cancelled">Cancelled</div>
+                  </div>
+
+                  <div class="appt-meta-row">
+                    <div class="appt-meta-item"><span>📅</span> Mon, 21 Apr</div>
+                    <div class="appt-meta-item"><span>🕒</span> 3:30 PM</div>
+                  </div>
+
+                  <div class="appt-card-actions">
+                    <button class="appt-action-btn btn-rebook" onclick="event.stopPropagation()">♻️ Re-book</button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- FAB: New Appointment -->
+          <button class="fab" onclick="goto('Book_NewAppointment.html')">＋</button>
+
+          <!-- Bottom Nav -->
+          <div class="bottom-nav">
+            <div class="nav-item" onclick="navigateTo('home')">
+              <div class="nav-icon">🏠</div>
+              <div class="nav-label">Home</div>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">🔍</div>
+              <div class="nav-label">AI Scan</div>
+            </div>
+            <div class="nav-item active">
+              <div class="nav-icon">📅</div>
+              <div class="nav-label">Bookings</div>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">💬</div>
+              <div class="nav-label">Chat</div>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">👤</div>
+              <div class="nav-label">Profile</div>
+            </div>
+          </div>
+
+          <!-- Reschedule Modal -->
+          <div class="modal-overlay" id="rescheduleModal" onclick="closeReschedule(event)">
+            <div class="modal-sheet" onclick="event.stopPropagation()">
+              <div class="modal-handle"></div>
+              <div class="modal-title">Reschedule Appointment</div>
+              <div class="modal-sub">Teeth Cleaning · Dr. Sarah Al-Mansoori</div>
+
+              <div class="modal-section-label">Select New Date</div>
+              <div style="display: flex; gap: 8px; padding: 0 20px; margin-bottom: 20px; overflow-x: auto;">
+                <div style="min-width:56px; text-align:center; padding:10px 6px; border-radius:14px; border: 2px solid var(--border); cursor:pointer;" onclick="selectModalDay(this)">
+                  <div style="font-size:10px; font-weight:700; color: var(--text-light);">FRI</div>
+                  <div style="font-family:'Sora',sans-serif; font-size:18px; font-weight:800; color: var(--text-dark);">2</div>
+                </div>
+                <div style="min-width:56px; text-align:center; padding:10px 6px; border-radius:14px; border: 2px solid var(--primary); background: var(--primary); cursor:pointer;" onclick="selectModalDay(this)">
+                  <div style="font-size:10px; font-weight:700; color: rgba(255,255,255,0.8);">SAT</div>
+                  <div style="font-family:'Sora',sans-serif; font-size:18px; font-weight:800; color:#fff;">3</div>
+                </div>
+                <div style="min-width:56px; text-align:center; padding:10px 6px; border-radius:14px; border: 2px solid var(--border); cursor:pointer;" onclick="selectModalDay(this)">
+                  <div style="font-size:10px; font-weight:700; color: var(--text-light);">SUN</div>
+                  <div style="font-family:'Sora',sans-serif; font-size:18px; font-weight:800; color: var(--text-dark);">4</div>
+                </div>
+                <div style="min-width:56px; text-align:center; padding:10px 6px; border-radius:14px; border: 2px solid var(--border); cursor:pointer;" onclick="selectModalDay(this)">
+                  <div style="font-size:10px; font-weight:700; color: var(--text-light);">MON</div>
+                  <div style="font-family:'Sora',sans-serif; font-size:18px; font-weight:800; color: var(--text-dark);">5</div>
+                </div>
+                <div style="min-width:56px; text-align:center; padding:10px 6px; border-radius:14px; border: 2px solid var(--border); cursor:pointer;" onclick="selectModalDay(this)">
+                  <div style="font-size:10px; font-weight:700; color: var(--text-light);">TUE</div>
+                  <div style="font-family:'Sora',sans-serif; font-size:18px; font-weight:800; color: var(--text-dark);">6</div>
+                </div>
+              </div>
+
+              <div class="modal-section-label">Available Slots</div>
+              <div class="time-slot-grid">
+                <div class="time-slot unavailable">9:00 AM</div>
+                <div class="time-slot" onclick="selectTimeSlot(this)">10:00 AM</div>
+                <div class="time-slot selected" onclick="selectTimeSlot(this)">11:30 AM</div>
+                <div class="time-slot" onclick="selectTimeSlot(this)">1:00 PM</div>
+                <div class="time-slot unavailable">2:30 PM</div>
+                <div class="time-slot" onclick="selectTimeSlot(this)">4:00 PM</div>
+              </div>
+
+              <div class="modal-section-label">Reason for Rescheduling</div>
+              <div class="reason-chips-row">
+                <div class="reason-chip selected" onclick="toggleReason(this)">Personal conflict</div>
+                <div class="reason-chip" onclick="toggleReason(this)">Work commitment</div>
+                <div class="reason-chip" onclick="toggleReason(this)">Feeling unwell</div>
+                <div class="reason-chip" onclick="toggleReason(this)">Other</div>
+              </div>
+
+              <div class="modal-actions">
+                <button class="appt-action-btn btn-reschedule" style="padding:14px;" onclick="closeReschedule()">Cancel</button>
+                <button class="appt-action-btn btn-checkin" style="flex:2; padding:14px;" onclick="closeReschedule()">✓ Confirm Reschedule</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ════════════════════════════════════
+             SCREEN B: APPOINTMENT DETAIL
+        ════════════════════════════════════ -->
+        <div class="screen-view" id="appt-detail">
+
+          <div class="top-nav" style="border-bottom: none; position: absolute; top: 0; left: 0; right: 0; z-index: 10; background: transparent;">
+            <button class="back-btn" onclick="navigateTo('appt-schedule')" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(8px);">←</button>
+            <div class="page-title" style="color: #fff;">Appointment Detail</div>
+            <button class="back-btn" style="background: rgba(255,255,255,0.15); backdrop-filter:blur(8px); font-size:16px;">⋯</button>
+          </div>
+
+          <div class="screen-content">
+            <!-- Hero -->
+            <div class="detail-hero" style="padding-top: 72px;">
+              <div class="detail-hero-badge">✓ Confirmed</div>
+              <div class="detail-hero-title">Teeth Cleaning</div>
+              <div class="detail-hero-sub">Routine Scaling & Polish · 45 min</div>
+            </div>
+
+            <!-- Info Grid -->
+            <div class="detail-info-grid">
+              <div class="info-tile">
+                <div class="info-tile-label">📅 Date</div>
+                <div class="info-tile-value">Thu, 1 May</div>
+                <div class="info-tile-sub">2026</div>
+              </div>
+              <div class="info-tile">
+                <div class="info-tile-label">🕐 Time</div>
+                <div class="info-tile-value">10:30 AM</div>
+                <div class="info-tile-sub">Arrive 10 min early</div>
+              </div>
+              <div class="info-tile">
+                <div class="info-tile-label">💰 Est. Cost</div>
+                <div class="info-tile-value">AED 250</div>
+                <div class="info-tile-sub">After insurance: AED 150</div>
+              </div>
+              <div class="info-tile">
+                <div class="info-tile-label">🆔 Ref No.</div>
+                <div class="info-tile-value" style="font-size: 13px;">#DC-2026-0501</div>
+                <div class="info-tile-sub">Tap to copy</div>
+              </div>
+            </div>
+
+            <!-- Doctor Section -->
+            <div class="detail-section">
+              <div class="detail-section-title">Your Doctor</div>
+              <div style="background: #fff; border: 2px solid var(--border); border-radius: 18px; padding: 18px;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                  <div style="width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #0f6e56, #1d9e75); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: #fff; flex-shrink: 0;">DS</div>
+                  <div style="flex: 1;">
+                    <div style="font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 800; color: var(--text-dark); margin-bottom: 3px;">Dr. Sarah Al-Mansoori</div>
+                    <div style="font-size: 13px; color: var(--text-light); font-weight: 600;">General Dentist · BDS, MSc</div>
+                    <div style="display: flex; gap: 10px; margin-top: 8px;">
+                      <div style="font-size: 12px; font-weight: 700; color: var(--accent);">⭐ 4.9</div>
+                      <div style="font-size: 12px; font-weight: 700; color: var(--text-light);">312 reviews</div>
+                      <div style="font-size: 12px; font-weight: 700; color: var(--text-light);">8 yrs exp</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preparation Tips -->
+            <div class="detail-section" style="padding-top: 0;">
+              <div class="detail-section-title">Preparation Tips</div>
+              <div class="prep-item">
+                <div class="prep-bullet">1</div>
+                <div class="prep-text">Brush and floss your teeth thoroughly before the appointment</div>
+              </div>
+              <div class="prep-item">
+                <div class="prep-bullet">2</div>
+                <div class="prep-text">Avoid eating 1 hour before your visit</div>
+              </div>
+              <div class="prep-item">
+                <div class="prep-bullet">3</div>
+                <div class="prep-text">Bring your Emirates ID and insurance card</div>
+              </div>
+              <div class="prep-item">
+                <div class="prep-bullet">4</div>
+                <div class="prep-text">Inform the doctor of any medications you are currently taking</div>
+              </div>
+            </div>
+
+            <!-- Clinic Location -->
+            <div class="detail-section" style="padding-top: 0;">
+              <div class="detail-section-title">Clinic Location</div>
+              <div class="map-placeholder">🗺️</div>
+              <div class="clinic-address">DentalCare Clinic, Dubai Marina Tower 3<br>Dubai Marina, Dubai — UAE</div>
+              <div style="height: 12px;"></div>
+              <button class="appt-action-btn btn-directions" style="padding: 12px; width: 100%;">📍 Open in Maps</button>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="padding: 0 20px 110px; display: flex; flex-direction: column; gap: 10px;">
+              <button class="btn-primary" onclick="navigateTo('appt-schedule')">✓ Check In Now</button>
+              <button class="btn-secondary" onclick="openReschedule(); navigateTo('appt-schedule');">🔄 Reschedule</button>
+            </div>
+
+          </div>
+
+          <!-- Bottom Nav -->
+          <div class="bottom-nav">
+            <div class="nav-item" onclick="navigateTo('home')">
+              <div class="nav-icon">🏠</div>
+              <div class="nav-label">Home</div>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">🔍</div>
+              <div class="nav-label">AI Scan</div>
+            </div>
+            <div class="nav-item active">
+              <div class="nav-icon">📅</div>
+              <div class="nav-label">Bookings</div>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">💬</div>
+              <div class="nav-label">Chat</div>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">👤</div>
+              <div class="nav-label">Profile</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ════════════════════════════════════
+             SCREEN C: HOME (landing target)
+        ════════════════════════════════════ -->
+        <div class="screen-view" id="home">
+          <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:16px;">
+            <div style="font-size:48px;">🏠</div>
+            <div style="font-family:'Sora',sans-serif; font-size:18px; font-weight:800; color:var(--text-dark);">Back to Home</div>
+            <button class="btn-primary" style="width: 200px;" onclick="navigateTo('appt-schedule')">← Go back</button>
+          </div>
+        </div>
+
+        <!-- ════════════════════════════════════
+             SCREEN D: BOOK APPOINTMENT (stub)
+        ════════════════════════════════════ -->
+        <div class="screen-view" id="book-appt">
+          <div class="top-nav">
+            <button class="back-btn" onclick="navigateTo('appt-schedule')">←</button>
+            <div class="page-title">Book Appointment</div>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; gap:14px; padding: 30px;">
+            <div style="font-size:48px;">📅</div>
+            <div style="font-family:'Sora',sans-serif; font-size:18px; font-weight:800; color:var(--text-dark); text-align:center;">New Appointment Flow</div>
+            <div style="font-size:14px; color:var(--text-light); text-align:center;">This connects to the doctor selection & booking flow in the main DentalCare app.</div>
+            <button class="btn-primary" style="margin-top:10px;" onclick="navigateTo('appt-schedule')">← Back to Schedule</button>
+          </div>
+        </div>
+
+      </div><!-- /screens-wrapper -->
+
+    </div><!-- /screen -->
+  </div><!-- /phone -->
+</div><!-- /app-container -->
+
+<script>
+let currentScreen = 'appt-schedule';
+const navHistory = [];
+
+function navigateTo(screenId) {
+  const current = document.getElementById(currentScreen);
+  const next = document.getElementById(screenId);
+  if (!next) return;
+
+  navHistory.push(currentScreen);
+
+  current.classList.remove('active');
+  current.classList.add('prev');
+  next.classList.remove('prev');
+  next.classList.add('active');
+  currentScreen = screenId;
+
+  const content = next.querySelector('.screen-content');
+  if (content) content.scrollTop = 0;
+
+  setTimeout(() => { current.classList.remove('prev'); }, 400);
+}
+
+function selectDay(el) {
+  document.querySelectorAll('.day-pill').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selectTab(el) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function openReschedule() {
+  document.getElementById('rescheduleModal').classList.add('open');
+}
+
+function closeReschedule(e) {
+  if (!e || e.target === document.getElementById('rescheduleModal')) {
+    document.getElementById('rescheduleModal').classList.remove('open');
+  }
+}
+
+function selectTimeSlot(el) {
+  if (el.classList.contains('unavailable')) return;
+  document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectModalDay(el) {
+  const days = el.parentElement.querySelectorAll('div');
+  days.forEach(d => {
+    d.style.background = '#fff';
+    d.style.borderColor = 'var(--border)';
+    d.querySelectorAll('div').forEach(inner => {
+      inner.style.color = inner.style.fontSize === '10px' ? 'var(--text-light)' : 'var(--text-dark)';
+    });
+  });
+  el.style.background = 'var(--primary)';
+  el.style.borderColor = 'var(--primary)';
+}
+
+function toggleReason(el) {
+  el.classList.toggle('selected');
+}
+
+
+
+  function goto(page){
+    location.href = "./" + page;
+  }
+</script>
+</body>
+</html>
